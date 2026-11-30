@@ -1,18 +1,18 @@
 {
-  "Bias": "NEUTRAL",
-  "Confidence": 50.0,
-  "MarketState": "VOLATILE_EXPANSION",
-  "Strategy": "STAY_FLAT",
+  "Bias": "CONFLICTED",
+  "Confidence": 0.3,
+  "MarketState": "PINNING",
+  "Strategy": "WAIT_CONFIRM",
   "Risk": "MODERATE",
   "EntryZone": null,
   "Targets": [
     {
-      "Level": 7288.34,
-      "Type": "ZERO_VOL"
+      "Level": 7340.61,
+      "Type": "MAXGEX"
     },
     {
-      "Level": 7374.76,
-      "Type": "ZERO_OI_RESIST"
+      "Level": 7365.0,
+      "Type": "MAX_vGEX"
     },
     {
       "Level": 7400.0,
@@ -23,170 +23,184 @@
     "Level": 0,
     "Type": ""
   },
-  "Narrative": "No directional bias. Range defined by 7352\u20137288. Fade extremes.",
+  "Narrative": "Market is CONFLICTED \u2014 Core and Tech indices are diverging. Reduce size, wait for confirmation above/below key flip levels before taking directional exposure.",
+  "Warnings": [
+    "SPLIT MARKET \u2014 CORE y TECH divergentes",
+    "SPLIT MARKET 2 bull vs 4 bear"
+  ],
   "Drivers": {
-    "GammaState": "ALIGNED_BEAR",
-    "DealerRegime": "LIQUIDITY_VACUUM",
-    "Positioning": "NEUTRAL_POSITIONING",
+    "GammaState": "VOL_BEAR_OI_BULL",
+    "DealerRegime": "LONG_GAMMA_PINNING",
+    "Positioning": "LONG_GAMMA_DISTRIBUTION",
     "VIXConf": "CAUTIOUS",
     "Confluence": 3.4,
     "SqueezeImm": false,
     "PanicImm": false,
-    "BestSignal": "VIX_REGIME_CONFIRM"
+    "BestSignal": "REGIME_TRADE_CONFIRM"
   },
   "Diagnostics": {
-    "DirectionalScore": 45.8,
-    "RegimeScore": 45.1,
-    "MomentumScore": 46.9,
-    "RiskScore": 38.9,
+    "DirectionalScore": 50.4,
+    "RegimeScore": 50.1,
+    "MomentumScore": 47.1,
+    "RiskScore": 45.0,
     "TimingScore": "NEUTRAL",
-    "GammaAlign": 49.1,
-    "TradeBias": "NEUTRAL",
-    "TradeConf": 0.0,
-    "ExpectedMove": "RANGE",
+    "GammaAlign": 53.4,
+    "TradeBias": "LONG",
+    "TradeConf": 48.0,
+    "ExpectedMove": "PIN",
     "CoreBias": "BEARISH",
-    "TechBias": "BEARISH",
-    "GlobalBias": "BEARISH",
-    "Consensus": 0.46,
-    "Conflict": false,
+    "TechBias": "BULLISH",
+    "GlobalBias": "CONFLICTED",
+    "Consensus": 0.5,
+    "Conflict": true,
     "NarrativeDetail": {
-      "Regime": "A liquidity void has been detected \u2014 there is minimal gamma defense between current price and the next significant level.",
-      "Structure": "Spot is below both GEX flip levels. Structure is fully bearish \u2014 dealers are short gamma on both measures, which amplifies downside.",
-      "Levels": "Resistance at 7288 (Zero Vol). next level 7375 (Zero Oi Resist). support at 7352 (Mingex).",
-      "Plan": "No directional bias. Range defined by 7352\u20137288. Fade extremes.",
-      "Risk": "Risk is MODERATE \u2014 monitor dealer stress before adding size. VIX at 23.8 \u2014 elevated, size down. Top signal: VIX REGIME CONFIRM.",
-      "Full": "Market is NEUTRAL. Regime: LIQUIDITY VACUUM. Range 7352\u20137288. Fade extremes, buy support, sell resistance."
+      "Regime": "Dealers are long gamma \u2014 they absorb volatility and rebalance against the trend, creating a mean-reverting environment.",
+      "Structure": "Spot is below the volume-weighted GEX flip but above the OI-weighted flip. OI-GEX is acting as an active support. Short-term bias is cautious but the structural floor is still intact.",
+      "Levels": "Target at 7341 (Maxgex). next level 7365 (Max Vgex). support at 7326 (Zero Oi Support).",
+      "Plan": "Market is CONFLICTED \u2014 Core and Tech indices are diverging. Reduce size, wait for confirmation above/below key flip levels before taking directional exposure.",
+      "Risk": "Risk is MODERATE \u2014 monitor dealer stress before adding size. VIX at 23.3 \u2014 elevated, size down. Top signal: REGIME TRADE CONFIRM.",
+      "Full": "Market is CONFLICTED \u2014 Core and Tech indices diverging. Confluence score 3.4/10. No directional edge. Wait for alignment before committing capital."
     },
     "SessionPlaybook": {
       "Bias": "FLAT",
-      "Execution": "STAY_FLAT",
-      "MarketStructure": "BREAKOUT_DAY",
-      "Confidence": "MEDIUM",
+      "Execution": "WAIT_CONFIRM",
+      "MarketStructure": "RANGE_DAY",
+      "Confidence": "LOW",
       "BestEntryZone": "NO_TRADE",
-      "TargetZone1": 7288.34,
-      "TargetZone1_label": "ZERO_VOL",
-      "TargetZone2": 7374.76,
-      "TargetZone2_label": "ZERO_OI_RESIST",
+      "TargetZone1": 7340.61,
+      "TargetZone1_label": "MAXGEX",
+      "TargetZone2": 7365.0,
+      "TargetZone2_label": "MAX_vGEX",
       "TargetZone3": 7400.0,
       "TargetZone3_label": "MAXCP",
       "Invalidation": 0,
       "Invalidation_label": "Gamma Zero flip level",
       "RiskReward": "\u2014",
-      "ExpectedBehavior": "Liquidity void detected. Breakout or gap move likely; avoid fading.",
-      "RiskWarning": "VIX=23.8 \u2014 elevated vol regime, reduce size."
+      "ExpectedBehavior": "Dealers long gamma. Spot likely to revert to pin/ZERO level.",
+      "RiskWarning": "VIX=23.3 \u2014 elevated vol regime, reduce size. | Range-bound day \u2014 fade breakouts, target the mean."
     }
   },
   "AssetPlaybooks": {
     "SPX": {
       "Ticker": "SPX",
       "Bias": "BEARISH",
-      "Confidence": 65.1,
-      "State": "BREAKOUT_SETUP",
-      "Strategy": "WAIT",
-      "GammaState": "ALIGNED_BEAR",
+      "Confidence": 43.7,
+      "State": "PINNING",
+      "Strategy": "SCALP_RANGE",
+      "GammaState": "VOL_BEAR_OI_BULL",
       "SqueezeImm": false,
       "EntryZone": {
-        "Low": 7253.63,
-        "High": 7288.34,
-        "Logic": "BREAKOUT_ENTRY"
+        "Low": 7313.4,
+        "High": 7347.54,
+        "Logic": "MIDPOINT_FADE"
       },
       "Targets": [
         {
-          "Level": 7275.0,
-          "Type": "MIN_vGEX"
+          "Level": 7323.78,
+          "Type": "ZERO_OI"
         },
         {
-          "Level": 7200.0,
+          "Level": 7300.0,
           "Type": "MINCP"
-        },
-        {
-          "Level": 6960.0,
-          "Type": "WALL_BELOW"
         }
       ],
       "Supports": [
         {
-          "Level": 7288.34,
-          "Type": "ZERO_VOL"
+          "Level": 7337.16,
+          "Type": "MAXGEX"
         },
         {
           "Level": 7400.0,
           "Type": "MAXCP"
-        },
-        {
-          "Level": 7655.0,
-          "Type": "MAXGEX"
         }
       ],
       "Invalidation": {
-        "Level": 7655.0,
+        "Level": 7337.16,
         "Type": "MAXGEX"
       },
-      "Narrative": "SPX liquidity void detected \u2014 next significant level is the target.",
-      "Spot": 7278.03,
-      "Regime": "LIQUIDITY_VACUUM",
-      "LongScore": 26.5,
-      "ShortScore": 49.8
+      "Narrative": "SPX dealers long gamma absorbing vol \u2014 spot pinned near 7332.47.",
+      "Spot": 7324.09,
+      "Regime": "LONG_GAMMA_PINNING",
+      "LongScore": 56.0,
+      "ShortScore": 38.0
     },
     "NDX": {
       "Ticker": "NDX",
-      "Bias": "BEARISH",
-      "Confidence": 47.1,
-      "State": "BREAKOUT_SETUP",
-      "Strategy": "WAIT",
+      "Bias": "BULLISH",
+      "Confidence": 58.7,
+      "State": "PINNING",
+      "Strategy": "SCALP_RANGE",
       "GammaState": "ALIGNED_BEAR",
       "SqueezeImm": false,
       "EntryZone": {
-        "Low": 26602.71,
-        "High": 26730.0,
-        "Logic": "BREAKOUT_ENTRY"
+        "Low": 26823.42,
+        "High": 26948.61,
+        "Logic": "MIDPOINT_FADE"
       },
       "Targets": [
         {
-          "Level": 25590.0,
+          "Level": 26972.03,
+          "Type": "ZERO_OI"
+        },
+        {
+          "Level": 27160.0,
+          "Type": "MAXCP"
+        }
+      ],
+      "Supports": [
+        {
+          "Level": 26800.0,
+          "Type": "MIN_vGEX"
+        },
+        {
+          "Level": 26250.0,
+          "Type": "MINCP"
+        },
+        {
+          "Level": 26050.0,
+          "Type": "WALL_BELOW"
+        }
+      ],
+      "Invalidation": {
+        "Level": 26050.0,
+        "Type": "WALL_BELOW"
+      },
+      "Narrative": "NDX EOD charm decay dominant \u2014 spot drawn toward charm magnet at 27000.0.",
+      "Spot": 26925.47,
+      "Regime": "CHARM_DOMINATED",
+      "LongScore": 53.0,
+      "ShortScore": 29.0
+    },
+    "ES": {
+      "Ticker": "ES",
+      "Bias": "BEARISH",
+      "Confidence": 21.6,
+      "State": "TREND_DOWN",
+      "Strategy": "SELL_RALLIES",
+      "GammaState": "VOL_BEAR_OI_BULL",
+      "SqueezeImm": false,
+      "EntryZone": null,
+      "Targets": [
+        {
+          "Level": 7328.01,
+          "Type": "ZERO_OI"
+        },
+        {
+          "Level": 7300.0,
+          "Type": "MINCP"
+        },
+        {
+          "Level": 7250.0,
           "Type": "WALL_BELOW"
         }
       ],
       "Supports": [
         {
-          "Level": 26730.0,
-          "Type": "WALL_ABOVE"
+          "Level": 7353.93,
+          "Type": "ZERO_VOL"
         },
         {
-          "Level": 27890.0,
-          "Type": "MAXGEX"
-        }
-      ],
-      "Invalidation": {
-        "Level": 27890.0,
-        "Type": "MAXGEX"
-      },
-      "Narrative": "NDX liquidity void detected \u2014 next significant level is the target.",
-      "Spot": 26726.39,
-      "Regime": "LIQUIDITY_VACUUM",
-      "LongScore": 40.8,
-      "ShortScore": 40.7
-    },
-    "ES": {
-      "Ticker": "ES",
-      "Bias": "BULLISH",
-      "Confidence": 69.3,
-      "State": "TREND_UP",
-      "Strategy": "BUY_PULLBACKS",
-      "GammaState": "VOL_BULL_OI_BEAR",
-      "SqueezeImm": false,
-      "EntryZone": {
-        "Low": 7352.15,
-        "High": 7387.16,
-        "Logic": "PULLBACK_BUY"
-      },
-      "Targets": [
-        {
-          "Level": 7374.76,
-          "Type": "ZERO_OI"
-        },
-        {
-          "Level": 7400.0,
+          "Level": 7425.0,
           "Type": "MAXCP"
         },
         {
@@ -194,69 +208,63 @@
           "Type": "WALL_ABOVE"
         }
       ],
-      "Supports": [
-        {
-          "Level": 7352.15,
-          "Type": "MINGEX"
-        },
-        {
-          "Level": 7300.0,
-          "Type": "MIN_vGEX"
-        },
-        {
-          "Level": 7100.0,
-          "Type": "MINCP"
-        }
-      ],
       "Invalidation": {
-        "Level": 7352.15,
-        "Type": "MINGEX"
+        "Level": 7353.93,
+        "Type": "ZERO_VOL"
       },
       "Narrative": "ES dealers long gamma in trend \u2014 they rebalance WITH the move.",
-      "Spot": 7370.5,
+      "Spot": 7335.0,
       "Regime": "LONG_GAMMA_TREND",
-      "LongScore": 55.8,
-      "ShortScore": 29.6
+      "LongScore": 42.3,
+      "ShortScore": 46.4
     },
     "QQQ": {
       "Ticker": "QQQ",
       "Bias": "BEARISH",
-      "Confidence": 33.4,
-      "State": "BREAKOUT_SETUP",
-      "Strategy": "WAIT",
-      "GammaState": "ALIGNED_BEAR",
+      "Confidence": 39.4,
+      "State": "PINNING",
+      "Strategy": "SCALP_RANGE",
+      "GammaState": "VOL_BEAR_OI_BULL",
       "SqueezeImm": false,
       "EntryZone": null,
       "Targets": [
         {
-          "Level": 628.0,
-          "Type": "WALL_BELOW"
+          "Level": 655.0,
+          "Type": "MAXGEX"
+        },
+        {
+          "Level": 650.52,
+          "Type": "MINCP"
         }
       ],
       "Supports": [
         {
-          "Level": 660.0,
-          "Type": "WALL_ABOVE"
+          "Level": 656.03,
+          "Type": "ZERO_VOL"
         },
         {
-          "Level": 692.0,
-          "Type": "MAXGEX"
+          "Level": 660.0,
+          "Type": "MAXCP"
+        },
+        {
+          "Level": 675.0,
+          "Type": "WALL_ABOVE"
         }
       ],
       "Invalidation": {
-        "Level": 692.0,
-        "Type": "MAXGEX"
+        "Level": 656.03,
+        "Type": "ZERO_VOL"
       },
-      "Narrative": "QQQ liquidity void detected \u2014 next significant level is the target.",
-      "Spot": 659.12,
-      "Regime": "LIQUIDITY_VACUUM",
-      "LongScore": 41.2,
-      "ShortScore": 41.0
+      "Narrative": "QQQ dealers long gamma absorbing vol \u2014 spot pinned near 656.03.",
+      "Spot": 655.31,
+      "Regime": "LONG_GAMMA_PINNING",
+      "LongScore": 47.9,
+      "ShortScore": 45.9
     },
     "NQ": {
       "Ticker": "NQ",
-      "Bias": "NEUTRAL",
-      "Confidence": 17.5,
+      "Bias": "BULLISH",
+      "Confidence": 28.3,
       "State": "PINNING",
       "Strategy": "SCALP_RANGE",
       "GammaState": "ALIGNED_BEAR",
@@ -264,251 +272,218 @@
       "EntryZone": null,
       "Targets": [
         {
-          "Level": 27143.08,
+          "Level": 26991.13,
           "Type": "ZERO_OI"
         },
         {
-          "Level": 28000.0,
-          "Type": "WALL_ABOVE"
+          "Level": 27100.0,
+          "Type": "MAX_vGEX"
         },
         {
-          "Level": 27000.0,
-          "Type": "MINGEX"
+          "Level": 27500.0,
+          "Type": "MAXCP"
         }
       ],
       "Supports": [
         {
-          "Level": 27000.0,
-          "Type": "MINGEX"
+          "Level": 26900.0,
+          "Type": "MIN_vGEX"
         },
         {
-          "Level": 26600.0,
-          "Type": "MAXCP"
+          "Level": 26750.0,
+          "Type": "MINCP"
         },
         {
-          "Level": 27143.08,
-          "Type": "ZERO_OI"
+          "Level": 26000.0,
+          "Type": "WALL_BELOW"
         }
       ],
       "Invalidation": {
         "Level": 26000.0,
-        "Type": "MINCP"
+        "Type": "WALL_BELOW"
       },
-      "Narrative": "NQ dealers long gamma absorbing vol \u2014 spot pinned near 27140.0.",
-      "Spot": 27136.0,
+      "Narrative": "NQ dealers long gamma absorbing vol \u2014 spot pinned near 26978.39.",
+      "Spot": 26972.75,
       "Regime": "LONG_GAMMA_PINNING",
-      "LongScore": 49.4,
-      "ShortScore": 35.3
+      "LongScore": 32.0,
+      "ShortScore": 26.3
     },
     "SPY": {
       "Ticker": "SPY",
       "Bias": "BEARISH",
-      "Confidence": 38.3,
+      "Confidence": 24.5,
       "State": "PINNING",
       "Strategy": "SCALP_RANGE",
-      "GammaState": "ALIGNED_BEAR",
+      "GammaState": "VOL_BEAR_OI_BULL",
       "SqueezeImm": false,
       "EntryZone": null,
       "Targets": [
         {
-          "Level": 734.0,
-          "Type": "MAGNET"
+          "Level": 730.06,
+          "Type": "MINCP"
         },
         {
           "Level": 727.0,
           "Type": "MINGEX"
         },
         {
-          "Level": 716.0,
-          "Type": "MINCP"
+          "Level": 700.0,
+          "Type": "WALL_BELOW"
         }
       ],
       "Supports": [
         {
-          "Level": 735.0,
-          "Type": "ZERO_OI"
+          "Level": 732.11,
+          "Type": "ZERO_VOL"
         },
         {
-          "Level": 750.0,
+          "Level": 740.0,
           "Type": "MAXCP"
         }
       ],
       "Invalidation": {
-        "Level": 735.0,
-        "Type": "ZERO_OI"
+        "Level": 732.11,
+        "Type": "ZERO_VOL"
       },
-      "Narrative": "SPY EOD charm decay dominant \u2014 spot drawn toward charm magnet at 734.0.",
-      "Spot": 734.3,
+      "Narrative": "SPY EOD charm decay dominant \u2014 spot drawn toward charm magnet at 731.0.",
+      "Spot": 730.85,
       "Regime": "CHARM_DOMINATED",
-      "LongScore": 42.0,
-      "ShortScore": 40.4
+      "LongScore": 45.0,
+      "ShortScore": 40.6
     }
   },
   "OpportunityRank": {
     "BestLongs": [
-      "ES"
+      "NDX",
+      "NQ"
     ],
     "BestShorts": [
       "SPX",
-      "NDX",
+      "QQQ",
       "SPY",
-      "QQQ"
+      "ES"
     ],
     "RankingTable": [
       {
-        "Activo": "ES",
+        "Activo": "NDX",
         "Bias": "BULLISH",
-        "Confidence": 69.3,
-        "Score": 52.1,
-        "Strategy": "BUY_PULLBACKS",
-        "State": "TREND_UP",
-        "LongScore": 55.8,
-        "ShortScore": 29.6
+        "Confidence": 58.7,
+        "Score": 44.8,
+        "Strategy": "SCALP_RANGE",
+        "State": "PINNING",
+        "LongScore": 53.0,
+        "ShortScore": 29.0
       },
       {
         "Activo": "SPX",
         "Bias": "BEARISH",
-        "Confidence": 65.1,
-        "Score": 48.4,
-        "Strategy": "WAIT",
-        "State": "BREAKOUT_SETUP",
-        "LongScore": 26.5,
-        "ShortScore": 49.8
-      },
-      {
-        "Activo": "NDX",
-        "Bias": "BEARISH",
-        "Confidence": 47.1,
-        "Score": 28.3,
-        "Strategy": "WAIT",
-        "State": "BREAKOUT_SETUP",
-        "LongScore": 40.8,
-        "ShortScore": 40.7
-      },
-      {
-        "Activo": "SPY",
-        "Bias": "BEARISH",
-        "Confidence": 38.3,
-        "Score": 23.6,
+        "Confidence": 43.7,
+        "Score": 33.4,
         "Strategy": "SCALP_RANGE",
         "State": "PINNING",
-        "LongScore": 42.0,
-        "ShortScore": 40.4
+        "LongScore": 56.0,
+        "ShortScore": 38.0
       },
       {
         "Activo": "QQQ",
         "Bias": "BEARISH",
-        "Confidence": 33.4,
-        "Score": 20.1,
-        "Strategy": "WAIT",
-        "State": "BREAKOUT_SETUP",
-        "LongScore": 41.2,
-        "ShortScore": 41.0
+        "Confidence": 39.4,
+        "Score": 24.4,
+        "Strategy": "SCALP_RANGE",
+        "State": "PINNING",
+        "LongScore": 47.9,
+        "ShortScore": 45.9
+      },
+      {
+        "Activo": "NQ",
+        "Bias": "BULLISH",
+        "Confidence": 28.3,
+        "Score": 19.3,
+        "Strategy": "SCALP_RANGE",
+        "State": "PINNING",
+        "LongScore": 32.0,
+        "ShortScore": 26.3
+      },
+      {
+        "Activo": "SPY",
+        "Bias": "BEARISH",
+        "Confidence": 24.5,
+        "Score": 16.5,
+        "Strategy": "SCALP_RANGE",
+        "State": "PINNING",
+        "LongScore": 45.0,
+        "ShortScore": 40.6
+      },
+      {
+        "Activo": "ES",
+        "Bias": "BEARISH",
+        "Confidence": 21.6,
+        "Score": 14.6,
+        "Strategy": "SELL_RALLIES",
+        "State": "TREND_DOWN",
+        "LongScore": 42.3,
+        "ShortScore": 46.4
       }
     ]
   },
   "per_asset": {
     "SPX": {
       "bias": "BEARISH",
-      "confidence": 65.1,
-      "regime": "LIQUIDITY_VACUUM",
-      "regime_conf": 40.0,
-      "regime_dur": 7,
-      "positioning": "NEUTRAL_POSITIONING",
-      "long_score": 26.5,
-      "short_score": 49.8,
-      "ts_conf": 46.6,
-      "oi_score": 50.0,
-      "struct_score": 35.0,
-      "gex_profile": 40.0,
-      "vgex_score": 0.0,
-      "vgex_bias": "BEARISH",
-      "dex_score": 55.0,
-      "inv_score": 50.0,
-      "inv_dir": "NEUTRAL",
-      "charm_gravity": 50.0,
-      "eod_accel": 1.0,
-      "vanna_score": 50.0,
-      "flow_score": 30.0,
-      "surface_score": 77.0,
-      "surf_instab": 40.0,
-      "pin_prob": 0.4,
-      "void_score": 100.0,
-      "trap_score": 0.0,
-      "dealer_stress": 28.0,
-      "absorb_score": 30.0,
-      "exhaust_score": 25.0,
-      "squeeze_score": 25.5,
-      "panic_score": 52.8,
-      "vol_score": 69.1,
-      "signal_boost": 2.5,
-      "charm_cascade": false,
-      "magnet": 7655.0,
-      "wall_above": 7280.0,
-      "wall_below": 6960.0,
-      "inv_walls": {},
-      "zero": 7294.6,
-      "zero_oi": 7278.03,
-      "spot": 7278.03,
-      "gamma_zero_state": "ALIGNED_BEAR"
-    },
-    "NDX": {
-      "bias": "BEARISH",
-      "confidence": 47.1,
-      "regime": "LIQUIDITY_VACUUM",
-      "regime_conf": 74.0,
-      "regime_dur": 137,
-      "positioning": "NEUTRAL_POSITIONING",
-      "long_score": 40.8,
-      "short_score": 40.7,
-      "ts_conf": 0.2,
-      "oi_score": 50.0,
-      "struct_score": 45.0,
-      "gex_profile": 40.0,
-      "vgex_score": 50.0,
-      "vgex_bias": "NEUTRAL",
-      "dex_score": 55.0,
-      "inv_score": 50.0,
-      "inv_dir": "NEUTRAL",
-      "charm_gravity": 50.0,
-      "eod_accel": 1.0,
-      "vanna_score": 50.0,
-      "flow_score": 50.0,
-      "surface_score": 50.0,
-      "surf_instab": 0.0,
-      "pin_prob": 0.55,
-      "void_score": 100.0,
-      "trap_score": 0.0,
-      "dealer_stress": 2.5,
-      "absorb_score": 0.0,
-      "exhaust_score": 0.0,
-      "squeeze_score": 0.0,
-      "panic_score": 15.0,
-      "vol_score": 30.0,
-      "signal_boost": 0.13,
-      "charm_cascade": false,
-      "magnet": 27890.0,
-      "wall_above": 26730.0,
-      "wall_below": 25590.0,
-      "inv_walls": {},
-      "zero": 26726.39,
-      "zero_oi": 26726.39,
-      "spot": 26726.39,
-      "gamma_zero_state": "ALIGNED_BEAR"
-    },
-    "ES": {
-      "bias": "BULLISH",
-      "confidence": 69.3,
-      "regime": "LONG_GAMMA_TREND",
-      "regime_conf": 43.8,
-      "regime_dur": 1,
-      "positioning": "NEUTRAL_POSITIONING",
-      "long_score": 55.8,
-      "short_score": 29.6,
-      "ts_conf": 52.4,
+      "confidence": 43.7,
+      "regime": "LONG_GAMMA_PINNING",
+      "regime_conf": 72.8,
+      "regime_dur": 43,
+      "positioning": "LONG_GAMMA_DISTRIBUTION",
+      "long_score": 56.0,
+      "short_score": 38.0,
+      "ts_conf": 36.0,
       "oi_score": 50.0,
       "struct_score": 70.0,
-      "gex_profile": 73.2,
+      "gex_profile": 67.8,
+      "vgex_score": 42.8,
+      "vgex_bias": "BEARISH",
+      "dex_score": 10.0,
+      "inv_score": 50.0,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 90.0,
+      "eod_accel": 1.0,
+      "vanna_score": 61.5,
+      "flow_score": 40.4,
+      "surface_score": 48.0,
+      "surf_instab": 29.1,
+      "pin_prob": 0.35,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 23.8,
+      "absorb_score": 40.0,
+      "exhaust_score": 15.0,
+      "squeeze_score": 2.2,
+      "panic_score": 30.8,
+      "vol_score": 29.1,
+      "signal_boost": 2.12,
+      "charm_cascade": false,
+      "magnet": 7325.0,
+      "wall_above": 7400.0,
+      "wall_below": 7300.0,
+      "inv_walls": {},
+      "zero": 7332.47,
+      "zero_oi": 7323.78,
+      "spot": 7324.09,
+      "gamma_zero_state": "VOL_BEAR_OI_BULL"
+    },
+    "NDX": {
+      "bias": "BULLISH",
+      "confidence": 58.7,
+      "regime": "CHARM_DOMINATED",
+      "regime_conf": 48.3,
+      "regime_dur": 38,
+      "positioning": "NEUTRAL_POSITIONING",
+      "long_score": 53.0,
+      "short_score": 29.0,
+      "ts_conf": 48.0,
+      "oi_score": 50.0,
+      "struct_score": 40.0,
+      "gex_profile": 83.7,
       "vgex_score": 100.0,
       "vgex_bias": "BULLISH",
       "dex_score": 10.0,
@@ -516,162 +491,206 @@
       "inv_dir": "NEUTRAL",
       "charm_gravity": 90.0,
       "eod_accel": 1.0,
-      "vanna_score": 61.4,
-      "flow_score": 52.8,
-      "surface_score": 58.0,
+      "vanna_score": 45.0,
+      "flow_score": 67.9,
+      "surface_score": 44.0,
       "surf_instab": 0.0,
       "pin_prob": 0.0,
       "void_score": 0.0,
-      "trap_score": 0.0,
-      "dealer_stress": 50.5,
-      "absorb_score": 20.0,
+      "trap_score": 52.3,
+      "dealer_stress": 58.7,
+      "absorb_score": 0.0,
       "exhaust_score": 0.0,
-      "squeeze_score": 29.4,
-      "panic_score": 22.1,
-      "vol_score": 63.7,
+      "squeeze_score": 38.2,
+      "panic_score": 20.2,
+      "vol_score": 62.5,
+      "signal_boost": 0.14,
+      "charm_cascade": false,
+      "magnet": 27000.0,
+      "wall_above": 27000.0,
+      "wall_below": 26050.0,
+      "inv_walls": {},
+      "zero": 26935.22,
+      "zero_oi": 26956.73,
+      "spot": 26925.47,
+      "gamma_zero_state": "ALIGNED_BEAR"
+    },
+    "ES": {
+      "bias": "BEARISH",
+      "confidence": 21.6,
+      "regime": "LONG_GAMMA_TREND",
+      "regime_conf": 48.3,
+      "regime_dur": 1,
+      "positioning": "NEUTRAL_POSITIONING",
+      "long_score": 42.3,
+      "short_score": 46.4,
+      "ts_conf": 8.2,
+      "oi_score": 50.0,
+      "struct_score": 55.0,
+      "gex_profile": 82.3,
+      "vgex_score": 29.6,
+      "vgex_bias": "BEARISH",
+      "dex_score": 10.0,
+      "inv_score": 50.0,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 10.0,
+      "eod_accel": 1.0,
+      "vanna_score": 52.8,
+      "flow_score": 46.7,
+      "surface_score": 58.0,
+      "surf_instab": 15.7,
+      "pin_prob": 0.15,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 50.3,
+      "absorb_score": 55.0,
+      "exhaust_score": 0.0,
+      "squeeze_score": 6.3,
+      "panic_score": 31.9,
+      "vol_score": 71.6,
       "signal_boost": 0.0,
       "charm_cascade": false,
-      "magnet": 7370.0,
+      "magnet": 7335.0,
       "wall_above": 7500.0,
-      "wall_below": 7350.0,
+      "wall_below": 7250.0,
       "inv_walls": {},
-      "zero": 7345.97,
-      "zero_oi": 7374.76,
-      "spot": 7370.5,
-      "gamma_zero_state": "VOL_BULL_OI_BEAR"
+      "zero": 7343.1,
+      "zero_oi": 7325.68,
+      "spot": 7335.0,
+      "gamma_zero_state": "VOL_BEAR_OI_BULL"
     },
     "QQQ": {
       "bias": "BEARISH",
-      "confidence": 33.4,
-      "regime": "LIQUIDITY_VACUUM",
-      "regime_conf": 76.8,
-      "regime_dur": 137,
-      "positioning": "NEUTRAL_POSITIONING",
-      "long_score": 41.2,
-      "short_score": 41.0,
-      "ts_conf": 0.4,
-      "oi_score": 50.0,
-      "struct_score": 45.0,
-      "gex_profile": 40.0,
-      "vgex_score": 50.0,
-      "vgex_bias": "NEUTRAL",
-      "dex_score": 55.0,
-      "inv_score": 50.0,
-      "inv_dir": "NEUTRAL",
-      "charm_gravity": 50.0,
-      "eod_accel": 1.0,
-      "vanna_score": 50.0,
-      "flow_score": 50.0,
-      "surface_score": 77.0,
-      "surf_instab": 70.0,
-      "pin_prob": 0.55,
-      "void_score": 100.0,
-      "trap_score": 0.0,
-      "dealer_stress": 20.0,
-      "absorb_score": 0.0,
-      "exhaust_score": 0.0,
-      "squeeze_score": 0.0,
-      "panic_score": 15.0,
-      "vol_score": 30.0,
-      "signal_boost": 0.0,
-      "charm_cascade": false,
-      "magnet": 692.0,
-      "wall_above": 660.0,
-      "wall_below": 628.0,
-      "inv_walls": {},
-      "zero": 659.12,
-      "zero_oi": 659.12,
-      "spot": 659.12,
-      "gamma_zero_state": "ALIGNED_BEAR"
-    },
-    "NQ": {
-      "bias": "NEUTRAL",
-      "confidence": 17.5,
+      "confidence": 39.4,
       "regime": "LONG_GAMMA_PINNING",
-      "regime_conf": 44.6,
-      "regime_dur": 2,
+      "regime_conf": 73.2,
+      "regime_dur": 19,
       "positioning": "LONG_GAMMA_DISTRIBUTION",
-      "long_score": 49.4,
-      "short_score": 35.3,
-      "ts_conf": 28.2,
+      "long_score": 47.9,
+      "short_score": 45.9,
+      "ts_conf": 4.0,
       "oi_score": 50.0,
       "struct_score": 55.0,
-      "gex_profile": 74.2,
-      "vgex_score": 100.0,
+      "gex_profile": 83.0,
+      "vgex_score": 66.6,
       "vgex_bias": "BULLISH",
       "dex_score": 90.0,
       "inv_score": 50.0,
       "inv_dir": "NEUTRAL",
       "charm_gravity": 90.0,
       "eod_accel": 1.0,
-      "vanna_score": 60.3,
-      "flow_score": 38.2,
-      "surface_score": 72.9,
-      "surf_instab": 50.0,
-      "pin_prob": 0.15,
+      "vanna_score": 90.0,
+      "flow_score": 39.9,
+      "surface_score": 48.0,
+      "surf_instab": 27.3,
+      "pin_prob": 0.35,
       "void_score": 0.0,
       "trap_score": 0.0,
-      "dealer_stress": 50.1,
-      "absorb_score": 20.0,
-      "exhaust_score": 35.0,
-      "squeeze_score": 16.5,
-      "panic_score": 23.5,
-      "vol_score": 54.4,
-      "signal_boost": 0.0,
+      "dealer_stress": 21.4,
+      "absorb_score": 0.0,
+      "exhaust_score": 0.0,
+      "squeeze_score": 6.4,
+      "panic_score": 29.9,
+      "vol_score": 60.4,
+      "signal_boost": 0.26,
       "charm_cascade": false,
-      "magnet": 27000.0,
-      "wall_above": 28000.0,
-      "wall_below": 27000.0,
+      "magnet": 655.0,
+      "wall_above": 675.0,
+      "wall_below": 650.0,
       "inv_walls": {},
-      "zero": 27140.0,
-      "zero_oi": 27140.0,
-      "spot": 27136.0,
-      "gamma_zero_state": "ALIGNED_BEAR"
+      "zero": 656.03,
+      "zero_oi": 651.13,
+      "spot": 655.31,
+      "gamma_zero_state": "VOL_BEAR_OI_BULL"
     },
-    "SPY": {
-      "bias": "BEARISH",
-      "confidence": 38.3,
-      "regime": "CHARM_DOMINATED",
-      "regime_conf": 42.0,
-      "regime_dur": 137,
-      "positioning": "NEUTRAL_POSITIONING",
-      "long_score": 42.0,
-      "short_score": 40.4,
-      "ts_conf": 3.2,
+    "NQ": {
+      "bias": "BULLISH",
+      "confidence": 28.3,
+      "regime": "LONG_GAMMA_PINNING",
+      "regime_conf": 53.6,
+      "regime_dur": 23,
+      "positioning": "LONG_GAMMA_DISTRIBUTION",
+      "long_score": 32.0,
+      "short_score": 26.3,
+      "ts_conf": 11.4,
       "oi_score": 50.0,
-      "struct_score": 45.0,
-      "gex_profile": 70.1,
-      "vgex_score": 38.0,
+      "struct_score": 50.0,
+      "gex_profile": 80.0,
+      "vgex_score": 0.0,
       "vgex_bias": "BEARISH",
-      "dex_score": 5.0,
+      "dex_score": 10.0,
       "inv_score": 50.0,
       "inv_dir": "NEUTRAL",
       "charm_gravity": 10.0,
       "eod_accel": 1.0,
-      "vanna_score": 87.8,
-      "flow_score": 50.0,
-      "surface_score": 58.0,
-      "surf_instab": 13.7,
+      "vanna_score": 72.5,
+      "flow_score": 44.6,
+      "surface_score": 48.0,
+      "surf_instab": 10.5,
+      "pin_prob": 0.35,
+      "void_score": 0.0,
+      "trap_score": 39.6,
+      "dealer_stress": 44.7,
+      "absorb_score": 0.0,
+      "exhaust_score": 0.0,
+      "squeeze_score": 28.5,
+      "panic_score": 26.7,
+      "vol_score": 29.7,
+      "signal_boost": 0.0,
+      "charm_cascade": false,
+      "magnet": 28060.0,
+      "wall_above": 27000.0,
+      "wall_below": 26000.0,
+      "inv_walls": {},
+      "zero": 26978.39,
+      "zero_oi": 26990.67,
+      "spot": 26972.75,
+      "gamma_zero_state": "ALIGNED_BEAR"
+    },
+    "SPY": {
+      "bias": "BEARISH",
+      "confidence": 24.5,
+      "regime": "CHARM_DOMINATED",
+      "regime_conf": 39.1,
+      "regime_dur": 12,
+      "positioning": "NEUTRAL_POSITIONING",
+      "long_score": 45.0,
+      "short_score": 40.6,
+      "ts_conf": 8.8,
+      "oi_score": 50.0,
+      "struct_score": 50.0,
+      "gex_profile": 69.6,
+      "vgex_score": 47.3,
+      "vgex_bias": "NEUTRAL",
+      "dex_score": 90.0,
+      "inv_score": 50.0,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 10.0,
+      "eod_accel": 1.0,
+      "vanna_score": 90.0,
+      "flow_score": 37.4,
+      "surface_score": 48.0,
+      "surf_instab": 30.0,
       "pin_prob": 0.15,
       "void_score": 0.0,
       "trap_score": 0.0,
-      "dealer_stress": 21.7,
+      "dealer_stress": 50.8,
       "absorb_score": 0.0,
       "exhaust_score": 0.0,
-      "squeeze_score": 0.1,
+      "squeeze_score": 28.8,
       "panic_score": 14.9,
-      "vol_score": 30.0,
-      "signal_boost": 0.0,
+      "vol_score": 67.1,
+      "signal_boost": 0.52,
       "charm_cascade": false,
-      "magnet": 734.0,
-      "wall_above": 750.0,
-      "wall_below": 727.0,
+      "magnet": 731.0,
+      "wall_above": 740.0,
+      "wall_below": 700.0,
       "inv_walls": {},
-      "zero": 735.0,
-      "zero_oi": 735.0,
-      "spot": 734.3,
-      "gamma_zero_state": "ALIGNED_BEAR"
+      "zero": 731.67,
+      "zero_oi": 730.15,
+      "spot": 730.85,
+      "gamma_zero_state": "VOL_BEAR_OI_BULL"
     }
   },
-  "Timestamp": "02:18:09"
+  "Timestamp": "10:18:12"
 }
