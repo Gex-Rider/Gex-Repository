@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OI MAP · OI heatmap</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--tx:#d7dbe3;--mut:#8a92a3;--acc:#4a9eff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;height:100vh}
+#side{width:270px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px;overflow:auto;
+      position:relative;transition:width .18s ease,padding .18s ease}
+#sideTgl{position:absolute;top:10px;right:10px;width:24px;height:24px;padding:0;line-height:22px;font-size:15px;
+         color:var(--mut);z-index:2}
+#sideTgl:hover{color:var(--tx);border-color:var(--acc)}
+#side.collapsed{width:26px;padding:0;overflow:hidden;cursor:pointer}
+#side.collapsed>*:not(#sideTgl){display:none}
+#side.collapsed #sideTgl{top:0;right:0;width:26px;height:100%;border:none;border-radius:0;background:transparent;
+         font-size:16px;writing-mode:vertical-rl;letter-spacing:.12em}
+#side.collapsed #sideTgl:hover{background:#1f232c}
+#side h1{font-size:15px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+#side h1 .v{font-size:9px;color:#e879f9;border:1px solid #e879f940;border-radius:2px;padding:1px 5px;font-weight:500}
+#side .sub{color:var(--mut);font-size:11px;margin-bottom:4px}
+.grp{border-top:1px solid var(--line);padding:10px 0}
+.grp>label.t{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0}
+input[type=range]{width:120px}
+input[type=color]{width:38px;height:24px;border:1px solid var(--line);background:none;padding:0;border-radius:4px}
+select{max-width:155px}
+select,button{background:#1f232c;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font:inherit}
+button{cursor:pointer}button:hover{border-color:#4a5262}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.presets button{display:flex;align-items:center;gap:5px;font-size:11px;min-width:0;white-space:nowrap;overflow:hidden}
+.sw{width:22px;height:10px;border-radius:2px;flex:none}
+.val{color:var(--mut);font-variant-numeric:tabular-nums;width:34px;text-align:right}
+#chart{flex:1;min-width:0;position:relative}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;color:var(--mut);
+     white-space:pre-line;padding:40px;font-size:13px;line-height:1.6}
+.sw-switch{position:relative;width:34px;height:18px;flex:none}
+.sw-switch input{opacity:0;width:0;height:0}
+.sw-switch span{position:absolute;inset:0;background:#3a404c;border-radius:18px;transition:.15s;cursor:pointer}
+.sw-switch span:before{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s}
+.sw-switch input:checked+span{background:#3b82f6}
+.sw-switch input:checked+span:before{transform:translateX(16px)}
+#status{font-size:10.5px;color:var(--mut);line-height:1.5}
+#status b{color:var(--tx);font-weight:500}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3a404c;margin-right:5px;vertical-align:1px}
+.dot.ok{background:#16c784}.dot.warn{background:#f59e0b}.dot.err{background:#ea3943}
+#lvMenu{position:fixed;z-index:50;display:none;width:230px;background:#1b1f27;border:1px solid #3a404c;border-radius:8px;
+        padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#lvMenu h3{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+#lvMenu h3 button{padding:0 6px;line-height:18px}
+.lvBtns{display:flex;gap:5px}
+.lvBtns button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;padding:4px 3px;white-space:nowrap}
+.lvSw{width:16px;height:3px;border-radius:2px;flex:none}
+#liveStat{font-size:10.5px;color:var(--mut);line-height:1.5;margin-top:2px}
+#liveStat b{color:#22d3ee;font-weight:600}
+input[type=number]{background:#1f232c;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:3px 5px;font:inherit;width:62px}
+</style></head><body>
+<div id="side">
+  <button id="sideTgl" title="Ocultar panel [P]">‹</button>
+  <h1>OI MAP <span class="v">v1.3</span></h1>
+  <div class="sub" id="sub">—</div>
+
+  <div class="grp"><label class="t">Datos</label>
+    <div class="row">Ticker <select id="tkSel"></select></div>
+    <div class="row">Velas <select id="tfSel"></select></div>
+    <div class="row"><span id="status"><span class="dot" id="sdot"></span>cargando…</span>
+      <button id="refresh" title="Recargar datos (R)">↺</button></div>
+  </div>
+
+  <div class="grp"><label class="t">Spot en vivo (motor)</label>
+    <div class="row">Activar <label class="sw-switch"><input id="liveOn" type="checkbox" checked><span></span></label></div>
+    <div class="row">Actualizar cada <select id="liveSec"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
+    <div class="row" title="Qué datos del motor se usan para las velas en vivo sobre un CSV de TradingView">Sesión en vivo
+      <select id="liveSess"><option value="24h" selected>24h (incluye overnight)</option><option value="csv">Como el CSV</option></select></div>
+    <div class="row">Seguir precio <label class="sw-switch"><input id="liveFollow" type="checkbox" checked><span></span></label></div>
+    <div class="row" title="Horas a sumar a la hora del motor para alinearla con la del CSV de TradingView">Ajuste hora (h) <input id="liveOff" type="number" min="-12" max="12" step="0.5" value="0"></div>
+    <div id="liveStat">—</div>
+  </div>
+
+  <div class="grp"><label class="t">Heatmap</label>
+    <div class="row">Vencidos (sobre velas) <label class="sw-switch"><input id="hmPast" type="checkbox" checked><span></span></label></div>
+    <div class="row">Vencimientos futuros <label class="sw-switch"><input id="hmFut" type="checkbox" checked><span></span></label></div>
+    <div class="row">Opacidad <input id="op" type="range" min="0" max="1" step="0.01" value="0.75"><span class="val" id="opV"></span></div>
+    <div class="row">Opacidad futuro <input id="opF" type="range" min="0" max="1" step="0.01" value="0.75"><span class="val" id="opFV"></span></div>
+    <div class="row">Modo
+      <select id="mode"><option value="net">Neto (calls − puts)</option><option value="calls">Solo calls (+)</option><option value="puts">Solo puts (−)</option></select></div>
+    <div class="row">Escala
+      <select id="scale" title="Referencia de máx (+) / mín (−) para la intensidad del color">
+        <option value="group" selected>Por grupo (vencidos / futuros)</option>
+        <option value="day">Diaria (cada vencimiento)</option>
+        <option value="all">Global (todo el archivo)</option>
+        <option value="pctl">Percentil global simétrico (anterior)</option>
+      </select></div>
+    <div class="sub" id="scaleInfo" style="margin:4px 0 0"></div>
+  </div>
+
+  <div class="grp"><label class="t">Colores</label>
+    <div class="row">Calls (+) <input id="cPos" type="color" value="#16c784"></div>
+    <div class="row">Puts (−) <input id="cNeg" type="color" value="#ea3943"></div>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="grp"><label class="t">Contraste</label>
+    <div class="row">Saturación pct <input id="clip" type="range" min="50" max="100" step="1" value="100"><span class="val" id="clipV"></span></div>
+    <div class="row">Gamma <input id="gam" type="range" min="0.2" max="2" step="0.05" value="0.6"><span class="val" id="gamV"></span></div>
+  </div>
+
+  <div class="grp"><label class="t">Overlay</label>
+    <div class="row">Top / Flip / Bottom <label class="sw-switch"><input id="lvOn" type="checkbox" checked><span></span></label></div>
+    <div class="lvBtns" id="lvBtns"></div>
+    <div class="sub" style="margin:6px 0 0">Clic izquierdo sobre una línea para editar su estilo.</div>
+    <div class="row">Velas <label class="sw-switch"><input id="cdOn" type="checkbox" checked><span></span></label></div>
+  </div>
+
+  <div class="grp"><label class="t">Vista</label>
+    <div class="row"><button id="vOI">Rango OI</button><button id="vFut">Futuro</button><button id="vAll">Todo</button></div>
+  </div>
+</div>
+<div id="chart"><div id="msg"></div></div>
+<div id="lvMenu">
+  <h3><span id="lvName"></span><button id="lvClose" title="Cerrar">×</button></h3>
+  <div class="row">Mostrar <label class="sw-switch"><input id="lmVis" type="checkbox"><span></span></label></div>
+  <div class="row">Color <input id="lmCol" type="color"></div>
+  <div class="row">Grosor <input id="lmW" type="range" min="0.5" max="6" step="0.5"><span class="val" id="lmWV"></span></div>
+  <div class="row">Trazo <select id="lmDash"><option value="solid">Sólida</option><option value="dash">Guiones</option>
+    <option value="dot">Puntos</option><option value="dashdot">Guion-punto</option><option value="longdash">Guion largo</option></select></div>
+  <div class="row">Conectar entre vencimientos <label class="sw-switch"><input id="lmConn" type="checkbox"><span></span></label></div>
+  <div class="row"><span></span><button id="lmReset">Restablecer</button></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   OI MAP v1.3 — lee oi_manifest.json + <ticker>_oi_heatmap.json + CSV de velas
+   (generados por oi_extract.py en la misma carpeta que gex_history)
+   URL: oi_heatmap.html?ticker=SPY&tf=2h_ext
+   ═══════════════════════════════════════════════════════════════════════════ */
+const BASE = '';                 // misma carpeta (igual que CSV_FOLDER de gex_history)
+const REFRESH_MS = 60000;
+const TF_PREF = ['2h','2h_ext','1h','1h_ext','30m','30m_ext','15m','15m_ext','4h','4h_ext','1D'];
+// pestaña de gex_history → heatmaps a probar, en orden
+const ALIAS = { ES:['SPX','SPY'], MES:['SPX','SPY'], SPX:['SPX','SPY'], SPY:['SPY','SPX'],
+  SPXL:['SPY','SPX'], SPXS:['SPY','SPX'], NQ:['NDX','QQQ'], MNQ:['NDX','QQQ'], NDX:['NDX','QQQ'],
+  QQQ:['QQQ','NDX'], TQQQ:['QQQ','NDX'], SQQQ:['QQQ','NDX'], RTY:['IWM','RUT'], VIX:['VIX'],
+  VXX:['VIX'], UVXY:['VIX'], SVXY:['VIX'], USO:['USO'], GLD:['GLD'], TLT:['TLT'] };
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const store = { get(k,d){ try{ const v=localStorage.getItem('oihm_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+                set(k,v){ try{ localStorage.setItem('oihm_'+k,JSON.stringify(v)); }catch(e){} } };
+
+let MAN=null, OI=null, CAN=null, csvSig='', oiSig='';
+let LIVE={ticks:[], sig:'', file:'', err:'', spot:null}, GROW=0, NC=0, DIAG=null;
+// velas armadas 100% con el SPOT del motor (<ticker>_gex_history.csv)
+const ENG_TF={eng_1m:1,eng_5m:5,eng_15m:15,eng_30m:30,eng_1h:60,eng_2h:120,eng_4h:240,eng_1D:1440};
+const ENG={};                                   // ticker → existe su gex_history.csv
+const isEng=()=>!!(cur.tf && cur.tf.startsWith('eng_'));
+const engFile=tk=>tk.toLowerCase()+'_gex_history.csv';
+async function checkEng(tk){
+  if(tk in ENG) return ENG[tk];
+  try{ const r=await fetch(BASE+encodeURIComponent(engFile(tk))+'?_='+Date.now(),{method:'HEAD',cache:'no-store'}); ENG[tk]=r.ok; }
+  catch(e){ ENG[tk]=false; }
+  return ENG[tk];
+}
+let cur = { ticker:null, tf:null };
+// modelo actual
+let C={t:[],o:[],h:[],l:[],c:[]}, S=[], COLS=[], T=[], N=0, BPD=1, TFL='', TICK='';
+let PAST={edges:[],data:[]}, FUT={edges:[],data:[]};
+let vOI=[0,1], vFut=[0,1], vAll=[0,1];
+
+/* ───────────────────────────── carga ───────────────────────────── */
+async function getText(file){
+  const r = await fetch(BASE + encodeURIComponent(file) + '?_=' + Date.now(), {cache:'no-store'});
+  if(!r.ok) throw new Error(file + ' → HTTP ' + r.status);
+  return r.text();
+}
+const getJSON = async f => JSON.parse(await getText(f));
+
+function showMsg(t){ const m=$('msg'); m.textContent=t; m.style.display=t?'flex':'none'; }
+function setStatus(kind, html){ $('sdot').className='dot '+kind; $('status').innerHTML=`<span class="dot ${kind}" id="sdot"></span>${html}`; }
+
+function resolveTicker(want){
+  const av = Object.keys(MAN.tickers);
+  if(!want) return av.includes('SPY') ? 'SPY' : av[0];
+  want = want.toUpperCase();
+  if(av.includes(want)) return want;
+  for(const t of (ALIAS[want]||[])) if(av.includes(t)) return t;
+  return av.includes('SPY') ? 'SPY' : av[0];
+}
+function resolveTf(tk, want){
+  const keys = MAN.tickers[tk].candles.map(c=>c.key), eng = ENG[tk] ? Object.keys(ENG_TF) : [];
+  if(want && (keys.includes(want) || eng.includes(want))) return want;
+  for(const k of TF_PREF) if(keys.includes(k)) return k;
+  if(keys.length) return keys[0];
+  return eng.length ? 'eng_15m' : null;
+}
+function fillSelects(){
+  const tk=$('tkSel'); tk.innerHTML='';
+  Object.entries(MAN.tickers).forEach(([t,v])=>{ const o=document.createElement('option'); o.value=t;
+    o.textContent=`${t}  (${v.expiries} venc.)`; tk.appendChild(o); });
+  tk.value=cur.ticker;
+  const tf=$('tfSel'); tf.innerHTML='';
+  const cs=MAN.tickers[cur.ticker].candles;
+  const g1=document.createElement('optgroup'); g1.label='TradingView (CSV)';
+  if(!cs.length){ const o=document.createElement('option'); o.value=''; o.textContent='(sin CSV de velas)'; o.disabled=ENG[cur.ticker]; g1.appendChild(o); }
+  cs.forEach(c=>{ const o=document.createElement('option'); o.value=c.key; o.textContent=`${c.label} · ${c.bars} velas`; o.title=c.file; g1.appendChild(o); });
+  tf.appendChild(g1);
+  if(ENG[cur.ticker]){
+    const g2=document.createElement('optgroup'); g2.label='Motor en vivo ('+engFile(cur.ticker)+')';
+    Object.keys(ENG_TF).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent='Motor '+k.slice(4); g2.appendChild(o); });
+    tf.appendChild(g2);
+  }
+  tf.value=cur.tf||'';
+}
+function syncURL(){
+  const u=new URL(location.href); u.searchParams.set('ticker',cur.ticker);
+  if(cur.tf) u.searchParams.set('tf',cur.tf); else u.searchParams.delete('tf');
+  history.replaceState(null,'',u);
+  store.set('last',cur);
+}
+
+async function loadAll(keepView, initial){
+  try{
+    MAN = await getJSON('oi_manifest.json');
+  }catch(e){
+    const local = location.protocol==='file:';
+    showMsg('No pude leer oi_manifest.json.\n\n'+(local
+      ? 'Abriste el HTML directo del disco (file://) y el navegador bloquea la lectura de archivos.\nSírvelo igual que gex_history:  python -m http.server 8080  desde la carpeta Sync,\ny abre http://localhost:8080/oi_heatmap.html'
+      : 'Corre  python oi_extract.py  en la carpeta de gex_history para generar los JSON.'));
+    setStatus('err','sin manifest'); return;
+  }
+  if(!Object.keys(MAN.tickers||{}).length){ showMsg('oi_manifest.json no tiene tickers.\nAgrega un XXX_OI_HEATMAP.xlsx y corre oi_extract.py.'); return; }
+  if(initial){
+    const q=new URLSearchParams(location.search), last=store.get('last',{});
+    cur.ticker = resolveTicker(q.get('ticker') || last.ticker);
+    await checkEng(cur.ticker);
+    cur.tf = resolveTf(cur.ticker, q.get('tf') || last.tf);
+  }else{
+    cur.ticker = resolveTicker(cur.ticker); await checkEng(cur.ticker); cur.tf = resolveTf(cur.ticker, cur.tf);
+  }
+  fillSelects(); syncURL();
+  const ent = MAN.tickers[cur.ticker], cfile = isEng() ? null : (ent.candles.find(c=>c.key===cur.tf)||{}).file;
+  try{
+    const [oiTxt, csvTxt] = await Promise.all([getText(ent.oi), cfile ? getText(cfile) : Promise.resolve('')]);
+    const nOiSig = cur.ticker+'|'+oiTxt.length+'|'+oiTxt.slice(-64), nCsvSig = (cfile||cur.tf||'')+'|'+csvTxt.length+'|'+csvTxt.slice(0,200);
+    if(keepView && nOiSig===oiSig && nCsvSig===csvSig){ stamp(ent,cfile,false); return; }   // sin cambios
+    oiSig=nOiSig; csvSig=nCsvSig;
+    OI = JSON.parse(oiTxt);
+    CAN = cfile ? parseCandles(csvTxt) : [];
+    if(!keepView) GROW=0;
+    await fetchLive(true);
+    if(isEng()) CAN = engineBars();
+    buildModel(); paintLive();
+    showMsg(COLS.length ? '' : 'Este heatmap no tiene vencimientos que coincidan con las velas.');
+    render(keepView);
+    stamp(ent,cfile,true);
+  }catch(e){
+    console.error(e); setStatus('err', String(e.message||e)); showMsg('Error cargando datos:\n'+(e.message||e));
+  }
+}
+function stamp(ent,cfile,changed){
+  const g=OI.generated_at? OI.generated_at.replace('T',' ').slice(5,16) : '—';
+  const stale = OI.source && OI.source.mode==='openpyxl' ? ' title="Leído del archivo guardado (Excel cerrado)"' : ' title="Leído en vivo desde Excel (xlwings)"';
+  if(isEng()) cfile = 'velas: motor '+cur.tf.slice(4)+' · '+engFile(cur.ticker);
+  setStatus(cfile?'ok':'warn',
+    `<b>${cur.ticker}</b> · OI <span${stale}>${OI.source?OI.source.mode:''}</span> ${g}<br>`+
+    `${cfile?`<span title="${cfile}">${cfile.length>30?cfile.slice(0,28)+'…':cfile}</span>`:'sin velas'} · ${new Date().toLocaleTimeString('es-CO',{hour12:false})}`);
+}
+
+/* ───────────────────────────── velas ───────────────────────────── */
+function mkTs(y,mo,d,h,mi){ const day=`${y}-${pad(mo)}-${pad(d)}`; return {k:Date.UTC(y,mo-1,d,h,mi), day, min:h*60+mi, s:`${day} ${pad(h)}:${pad(mi)}`}; }
+function parseTS(s){
+  s=(s||'').trim().replace(/^"|"$/g,'');
+  let m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?$/);
+  if(m) return mkTs(+m[3],+m[2],+m[1],+(m[4]||0),+(m[5]||0));
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2})?)?/);
+  if(m) return mkTs(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0));
+  return null;
+}
+function parseCandles(text){
+  const L=text.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+  if(L.length<2) return [];
+  const H=L[0].split(',').map(h=>h.replace(/^.*?:\s*/,'').trim().toLowerCase().replace(/"/g,''));
+  const it=H.findIndex(h=>['timestamp','time','date','datetime'].includes(h));
+  const [io,ih,il,ic]=['open','high','low','close'].map(k=>H.indexOf(k));
+  if(it<0||[io,ih,il,ic].some(i=>i<0)) throw new Error('CSV de velas sin columnas Timestamp/Open/High/Low/Close');
+  const seen=new Set(), out=[];
+  for(let i=1;i<L.length;i++){
+    const c=L[i].split(','), t=parseTS(c[it]); if(!t||seen.has(t.k)) continue;
+    const o=+c[io], h=+c[ih], l=+c[il], cl=+c[ic]; if([o,h,l,cl].some(isNaN)) continue;
+    seen.add(t.k); out.push({...t,o,h,l,c:cl});
+  }
+  return out.sort((a,b)=>a.k-b.k);
+}
+
+/* ───────────────────────────── spot en vivo (motor: <ticker>_gex_history.csv) ───────────────────────────── */
+function mkFromK(k){ const d=new Date(k); return mkTs(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes()); }
+function tfMinutes(bars){ let m=Infinity; for(let i=1;i<bars.length;i++){ const d=(bars[i].k-bars[i-1].k)/6e4; if(d>0&&d<m) m=d; } return isFinite(m)?m:null; }
+const nowNaive=()=>Date.now()-new Date().getTimezoneOffset()*6e4;          // hora local como "UTC ingenuo" (igual que el CSV)
+const liveAge=()=>LIVE.spot ? Math.max(0,(nowNaive()-(LIVE.spot.k-(+$('liveOff').value||0)*36e5))/1000) : Infinity;
+async function fetchLive(force){
+  if((!$('liveOn').checked && !isEng()) || !OI){ const had=LIVE.ticks.length>0||!!LIVE.spot; LIVE={ticks:[],sig:'',file:'',err:'',spot:null}; paintLive(); return had; }
+  const f=OI.ticker.toLowerCase()+'_gex_history.csv', off=(+$('liveOff').value||0)*36e5;
+  let txt;
+  try{ txt=await getText(f); }
+  catch(e){ const had=LIVE.ticks.length; LIVE={ticks:[],sig:'',file:f,err:`no encontré ${f}`,spot:null}; paintLive(); return had>0; }
+  const sig=f+'|'+txt.length+'|'+txt.slice(-120)+'|'+off+'|'+cur.tf;
+  if(!force && sig===LIVE.sig){ paintLive(); return false; }
+  const L=txt.split(/\r?\n/), H=(L[0]||'').split(',').map(h=>h.trim().toLowerCase().replace(/"/g,''));
+  const it=H.findIndex(h=>h==='time'||h==='timestamp'||h==='datetime'), isp=H.indexOf('spot');
+  if(it<0||isp<0){ LIVE={ticks:[],sig,file:f,err:`${f} sin columnas Time/Spot`,spot:null}; paintLive(); return true; }
+  // solo lo necesario: desde 2 velas antes de la última del CSV (o 3 días si no hay velas)
+  // modo motor: hasta ~3000 velas (máx 30 días) contadas desde el último dato
+  // modo CSV: desde 2 velas antes de la última del CSV (o 3 días si no hay velas)
+  const eng=isEng(), lastK = !eng && CAN&&CAN.length ? CAN[CAN.length-1].k : null, tfm = !eng && CAN&&CAN.length ? (tfMinutes(CAN)||60) : 60;
+  let cutoff = lastK!==null ? lastK-2*tfm*6e4 : null;
+  const span = eng ? Math.min(30*864e5, 3000*ENG_TF[cur.tf]*6e4) : 3*864e5;
+  const ticks=[];
+  for(let i=L.length-1;i>0;i--){
+    if(!L[i]) continue;
+    const c=L[i].split(','), t=parseTS(c[it]); if(!t) continue;
+    const k=t.k+(eng?0:off);
+    if(cutoff===null) cutoff=k-span;
+    if(k<cutoff) break;
+    const v=parseFloat(c[isp]); if(!(v>0)) continue;
+    ticks.push({...mkFromK(k),spot:v});
+  }
+  ticks.sort((a,b)=>a.k-b.k);
+  LIVE={ticks,sig,file:f,err:'',spot:ticks.length?ticks[ticks.length-1]:null};
+  paintLive(); return true;
+}
+// ¿el dato cae en horario operable? regular: día hábil 09:30–16:00 · 24h: día hábil, o la víspera de uno desde 18:00
+// (apertura del domingo / tras feriado), sin la noche del viernes (≥20:00 antes de un día no hábil)
+const isTD=d=>nextTD(d)===d;
+function liveOk(t, ext){
+  if(!ext) return isTD(t.day) && t.min>=570 && t.min<960;
+  const td=isTD(t.day), nextIsTD=isTD(addDays(t.day,1));
+  if(td) return !( !nextIsTD && t.min>=20*60 );
+  return nextIsTD && t.min>=18*60;
+}
+function sessionDayK(t){                                   // 00:00 del día de sesión (corte = session_cut)
+  const [ch,cm]=(MAN.session_cut||'16:00').split(':').map(Number);
+  const d=nextTD(t.min>=ch*60+cm ? addDays(t.day,1) : t.day);
+  return Date.parse(d+'T00:00:00Z');
+}
+function engineBars(){
+  const tfm=ENG_TF[cur.tf]||15, tfMs=tfm*6e4, out=[];
+  for(const t of LIVE.ticks){
+    if(!liveOk(t,true)) continue;                                       // fuera de sesión (fin de semana, viernes noche)
+    const b = tfm>=1440 ? sessionDayK(t) : Math.floor(t.k/tfMs)*tfMs;   // diario: por día de sesión · intradía: rejilla desde medianoche
+    const bar=out[out.length-1];
+    if(bar && bar.k===b){ bar.h=Math.max(bar.h,t.spot); bar.l=Math.min(bar.l,t.spot); bar.c=t.spot; }
+    else out.push({...mkFromK(b),o:t.spot,h:t.spot,l:t.spot,c:t.spot});
+  }
+  if(out.length && $('liveOn').checked) out[out.length-1].live=true;      // vela en formación en cian
+  return out;
+}
+function mergeLive(bars){
+  const T=LIVE.ticks; DIAG=null;
+  if(isEng() || !$('liveOn').checked || !T.length || !bars.length) return bars;
+  const out=bars.map(b=>({...b})), tfm=tfMinutes(bars)||60, tfMs=tfm*6e4, anchor=out[out.length-1].k;
+  const ent=(MAN.tickers[cur.ticker].candles||[]).find(c=>c.key===cur.tf)||{};
+  const ext=!!ent.ext || $('liveSess').value==='24h', daily=tfm>=1440;
+  DIAG={ticks:T.length, after:0, rth:0, csvLast:out[out.length-1].s, ext};
+  const RTH0=570, RTH1=960;                                            // 09:30–16:00
+  const bucket=t=>{
+    if(!liveOk(t,ext)) return null;
+    if(daily) return ext ? sessionDayK(t) : t.k-t.min*6e4;
+    if(!ext) return t.k-t.min*6e4+(RTH0+Math.floor((t.min-RTH0)/tfm)*tfm)*6e4;
+    return anchor+Math.floor((t.k-anchor)/tfMs)*tfMs;                  // horario extendido: rejilla continua del CSV
+  };
+  for(const t of T){
+    if(t.k<anchor) continue;
+    DIAG.after++;
+    const b=bucket(t); if(b===null){ DIAG.rth++; continue; } if(b<anchor) continue;
+    const bar=out[out.length-1];
+    if(bar.k===b){ bar.h=Math.max(bar.h,t.spot); bar.l=Math.min(bar.l,t.spot); bar.c=t.spot; }
+    else if(b>bar.k){ out.push({...mkFromK(b),o:t.spot,h:t.spot,l:t.spot,c:t.spot,live:true}); }
+  }
+  return out;
+}
+function paintLive(){
+  const el=$('liveStat');
+  if(!$('liveOn').checked){ el.innerHTML='desactivado'; return; }
+  if(LIVE.err){ el.innerHTML=`<span class="dot err"></span>${LIVE.err}`; return; }
+  if(!LIVE.spot){ el.innerHTML=`<span class="dot warn"></span>${LIVE.file||'—'}: sin datos recientes`; return; }
+  const a=liveAge(), ago=a<90?`${Math.round(a)} s`:a<5400?`${Math.round(a/60)} min`:`${(a/3600).toFixed(1)} h`;
+  const nl=N-NC;
+  let why='';
+  if(!isEng() && !nl && DIAG){
+    why = !DIAG.after ? `<br>⚠ ningún dato del motor es posterior a la última vela del CSV (${DIAG.csvLast})`
+        : !liveOk(LIVE.spot, DIAG.ext) ? (DIAG.ext ? '<br>⚠ último dato fuera de sesión (fin de semana / feriado)'
+            : '<br>⚠ mercado regular cerrado: la primera vela en vivo sale a las 09:30. Para ver el overnight usa Sesión en vivo = 24h')
+        : '<br>la vela en curso del CSV se está actualizando';
+  }
+  const where = isEng() ? `velas Motor ${cur.tf.slice(4)} · ${LIVE.ticks.length} datos` : `${nl} vela${nl===1?'':'s'} en vivo · ${LIVE.ticks.length} datos`;
+  el.innerHTML=`<span class="dot ${a>180?'warn':'ok'}"></span><b>${OI.ticker} ${LIVE.spot.spot.toFixed(2)}</b> · ${LIVE.spot.s.slice(5,16).replace('-','/')} · hace ${ago}`+
+    `<br>${where}${why}`;
+}
+let liveTimer=null;
+function scheduleLive(){ clearInterval(liveTimer); if($('liveOn').checked) liveTimer=setInterval(liveTick, (+$('liveSec').value||30)*1000); }
+async function liveTick(force){
+  if(document.hidden && !force) return;
+  const changed=await fetchLive(force);
+  if(changed && OI){ if(isEng()) CAN=engineBars(); buildModel(); render(true); }
+  paintLive();
+}
+
+/* ───────────────────────────── calendario / sesiones ───────────────────────────── */
+function addDays(iso,n){ return new Date(Date.parse(iso+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
+function lowerBound(arr,x){ let a=0,b=arr.length; while(a<b){ const m=(a+b)>>1; if(arr[m]<x) a=m+1; else b=m; } return a; }
+function nextTD(iso){                     // mismo día si es hábil, si no el siguiente hábil
+  const cal=MAN.calendar||[], i=lowerBound(cal,iso);
+  if(i<cal.length) return cal[i];
+  let d=iso; for(;;){ const w=new Date(d+'T00:00:00Z').getUTCDay(); if(w>0&&w<6) return d; d=addDays(d,1); }
+}
+function tdAfter(a,b){                    // días hábiles en (a, b]
+  const cal=MAN.calendar||[]; const out=[]; let i=lowerBound(cal,addDays(a,1));
+  for(;i<cal.length&&cal[i]<=b;i++) out.push(cal[i]);
+  if(cal.length && b>cal[cal.length-1]){ let d=out.length?out[out.length-1]:a; d=addDays(d,1);
+    while(d<=b){ const w=new Date(d+'T00:00:00Z').getUTCDay(); if(w>0&&w<6) out.push(d); d=addDays(d,1); } }
+  return out;
+}
+function tfLabel(bars){
+  let m=Infinity; for(let i=1;i<bars.length;i++){ const d=(bars[i].k-bars[i-1].k)/6e4; if(d>0&&d<m) m=d; }
+  if(!isFinite(m)) return '';
+  if(m>=1440*5) return '1W'; if(m>=1440) return '1D';
+  return m>=60&&m%60===0 ? `${m/60}h` : `${m}m`;
+}
+
+/* ───────────────────────────── modelo (bloques x por vencimiento) ───────────────────────────── */
+function buildModel(){
+  TICK=OI.ticker; S=OI.strikes;
+  const oldN=N, bars=mergeLive(CAN||[]); N=bars.length; TFL=tfLabel(CAN&&CAN.length?CAN:bars);
+  GROW = N-oldN;
+  if(isEng()) TFL = cur.tf.slice(4)+' motor';
+  NC = bars.findIndex(b=>b.live); if(NC<0) NC=N;
+  const [ch,cm]=(MAN.session_cut||'16:00').split(':').map(Number), cut=ch*60+cm;
+  const intraday = new Set(bars.map(b=>b.min)).size>1;
+  const sess = bars.map(b=> nextTD(intraday && b.min>=cut ? addDays(b.day,1) : b.day));
+  C={ t:bars.map((b,i)=>b.s+(sess[i]!==b.day?`  · sesión ${sess[i].slice(8)}/${sess[i].slice(5,7)}`:'')+(b.live?'  · EN VIVO (motor)':'')),
+      o:bars.map(b=>b.o), h:bars.map(b=>b.h), l:bars.map(b=>b.l), c:bars.map(b=>b.c) };
+  const first={}, last={}, cnt={};
+  sess.forEach((d,i)=>{ if(!(d in first)) first[d]=i; last[d]=i; cnt[d]=(cnt[d]||0)+1; });
+  const counts=Object.values(cnt).sort((a,b)=>a-b);
+  BPD = counts.length ? Math.max(1,Math.round(counts.length%2?counts[(counts.length-1)/2]:(counts[counts.length/2-1]+counts[counts.length/2])/2)) : 1;
+  let lastDay, slots=Object.keys(first).sort().map(d=>({d,x0:first[d]-0.5,x1:last[d]+0.5,virt:false}));
+  if(N){ lastDay=sess[N-1]; if(cnt[lastDay]<BPD) slots[slots.length-1].x1=first[lastDay]-0.5+BPD; }
+  else { const today=new Date().toISOString().slice(0,10), cal=MAN.calendar||[]; const i=lowerBound(cal,addDays(today,1))-1; lastDay=i>=0?cal[i]:today; BPD=1; }
+  const cols=OI.cols;
+  const maxDate=cols.reduce((m,c)=>c.date>m?c.date:m,lastDay);
+  let x=slots.length?slots[slots.length-1].x1:-0.5;
+  tdAfter(lastDay,maxDate).forEach(d=>{ slots.push({d,x0:x,x1:x+BPD,virt:true}); x+=BPD; });
+  const sd=slots.map(s=>s.d), firstVirt=slots.findIndex(s=>s.virt);
+  const slotLe=d=>{ const k=lowerBound(sd,d+'￿')-1; return k>=0?k:null; };
+  COLS=[]; let prevK=null;
+  cols.forEach(c=>{
+    const future=c.date>lastDay, k=slotLe(c.date); if(k===null) return;
+    let k0;
+    if(!future){ if(slots[k].d!==c.date){ prevK=k; return; } k0=k; }
+    else{ k0=(prevK===null||prevK>=k)?k:prevK+1; if(firstVirt>=0) k0=Math.max(k0,firstVirt); k0=Math.min(k0,k); }
+    COLS.push({date:c.date,future,x0:slots[k0].x0,x1:slots[k].x1,z:c.z,lv:c.lv});
+    prevK=k;
+  });
+  T=slots.map(s=>({x:s.x0,d:s.d,virt:s.virt}));
+  PAST=layoutCols(COLS.filter(c=>!c.future)); FUT=layoutCols(COLS.filter(c=>c.future));
+  const xEnd=Math.max(N-0.5,...COLS.map(c=>c.x1));
+  vOI=[COLS.length?Math.min(...COLS.map(c=>c.x0))-2:N-200, xEnd+2];
+  vFut=[N-0.5-5*BPD, xEnd+2]; vAll=[-1, xEnd+2];
+  const past=COLS.filter(c=>!c.future), fut=COLS.filter(c=>c.future);
+  $('sub').textContent=`${past.length} vencidos${past.length?` (${past[0].date} → ${past[past.length-1].date})`:''} · `+
+    `${fut.length} futuros${fut.length?` (→ ${fut[fut.length-1].date})`:''} · strikes ${S[0]}–${S[S.length-1]} · ${N} velas${TFL?' '+TFL:''}`;
+  document.title=`OI MAP · ${TICK}${TFL?' '+TFL:''}`;
+}
+function layoutCols(cols){
+  const edges=[], data=[];
+  cols.forEach(c=>{
+    if(edges.length && Math.abs(edges[edges.length-1]-c.x0)>1e-9){ data.push(null); edges.push(c.x0); }
+    if(!edges.length) edges.push(c.x0);
+    data.push(c); edges.push(c.x1);
+  });
+  return {edges,data};
+}
+
+/* ───────────────────────────── heatmap: escala y color ───────────────────────────── */
+const fmtD=d=>{ const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y.slice(2)}`; };
+const hex2rgb=h=>{ h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); };
+function pct(a,p){ a=a.filter(v=>v>0).sort((x,y)=>x-y); if(!a.length) return 1; return a[Math.min(a.length-1,Math.floor(p/100*(a.length-1)))]; }
+function refOf(cols){
+  const P=[],Nn=[]; cols.forEach(c=>c&&c.z.forEach(v=>{ if(v>0) P.push(v); else if(v<0) Nn.push(-v); }));
+  const p=+$('clip').value; return {pos:pct(P,p)||1, neg:pct(Nn,p)||1, max:P.length?Math.max(...P):0, min:Nn.length?-Math.max(...Nn):0};
+}
+function yEdges(){ return [S[0]-(S.length>1?(S[1]-S[0])/2:0.5), ...S.slice(0,-1).map((s,i)=>(s+S[i+1])/2), S[S.length-1]+(S.length>1?(S[S.length-1]-S[S.length-2])/2:0.5)]; }
+function buildZ(L, groupRef){
+  const mode=$('mode').value, sc=$('scale').value;
+  const z=S.map(()=>Array(L.data.length).fill(null)), cd=S.map(()=>Array(L.data.length).fill(null));
+  L.data.forEach((c,x)=>{
+    if(!c) return;
+    const r = sc==='day' ? refOf([c]) : groupRef;
+    c.z.forEach((v,y)=>{
+      let w=v; if(mode==='calls'&&w<0) w=0; if(mode==='puts'&&w>0) w=0;
+      const n = w>0 ? Math.min(1,w/r.pos) : w<0 ? -Math.min(1,-w/r.neg) : 0;
+      z[y][x]=n; cd[y][x]=[v, fmtD(c.date)+(c.future?' (futuro)':''), r.max&&r.min ? (v>=0?v/r.max:-v/r.min)*100 : 0];
+    });
+  });
+  return {z,cd};
+}
+function colorscale(){
+  const p=hex2rgb($('cPos').value), n=hex2rgb($('cNeg').value), g=+$('gam').value, st=[], K=40;
+  for(let i=0;i<=K;i++){ const t=i/K, v=2*t-1, a=Math.pow(Math.abs(v),g), c=v<0?n:p;
+    st.push([t,`rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`]); }
+  return st;
+}
+
+/* ───────────────────────────── niveles ───────────────────────────── */
+const LV_KEYS=['Top','Flip','Bottom'];
+const LV_DEF={Top:{color:'#38bdf8',width:1.5,dash:'solid',conn:false,vis:true},
+              Flip:{color:'#facc15',width:1.5,dash:'dot',conn:false,vis:true},
+              Bottom:{color:'#c084fc',width:1.5,dash:'solid',conn:false,vis:true}};
+let LVS=store.get('levelStyle',null);
+LVS=Object.fromEntries(LV_KEYS.map(k=>[k,{...LV_DEF[k],...((LVS&&LVS[k])||{})}]));
+const saveLV=()=>store.set('levelStyle',LVS);
+const LV_IDX=k=>3+LV_KEYS.indexOf(k);
+function levelXY(k){
+  const x=[],y=[],t=[], brk=()=>{ if(x.length&&x[x.length-1]!==null){x.push(null);y.push(null);t.push(null);} };
+  let prev=null;
+  COLS.forEach(c=>{
+    const v=c.lv[k];
+    if(v===null||v===undefined){ brk(); prev=null; return; }
+    const s=`${k} ${v} · ${fmtD(c.date)}`;
+    if(!LVS[k].conn) brk();
+    else if(prev && c.x0-prev.x1>1e-9){ x.push(c.x0); y.push(prev.v); t.push(prev.s); }
+    const n=Math.max(2,Math.ceil(c.x1-c.x0)+1);
+    for(let i=0;i<n;i++){ x.push(c.x0+(c.x1-c.x0)*i/(n-1)); y.push(v); t.push(s); }
+    prev={x1:c.x1,v,s};
+  });
+  return {x,y,text:t};
+}
+
+/* ───────────────────────────── ticks / rangos ───────────────────────────── */
+function ticks(x0,x1){
+  const vis=T.filter(t=>t.x>=x0-1&&t.x<=x1), step=Math.max(1,Math.ceil(vis.length/12)), tv=[], tt=[];
+  // zoom intradía (pocos días a la vista): etiquetas de hora sobre las velas
+  if(vis.length<4 && N){
+    const i0=Math.max(0,Math.ceil(x0)), i1=Math.min(N-1,Math.floor(x1)), n=i1-i0+1;
+    if(n>1){
+      const st=Math.max(1,Math.ceil(n/10)); let prevDay='';
+      for(let i=i0;i<=i1;i+=st){ const s=C.t[i].slice(0,16), d=s.slice(8,10)+'/'+s.slice(5,7);
+        tv.push(i); tt.push((d!==prevDay?d+' ':'')+s.slice(11,16)); prevDay=d; }
+      vis.filter(t=>t.virt).forEach(t=>{ const [y,m,d]=t.d.split('-'); tv.push(t.x); tt.push(`<i>${d}/${m}</i>`); });
+      return {'xaxis.tickvals':tv,'xaxis.ticktext':tt};
+    }
+  }
+  vis.forEach((t,i)=>{ if(i%step===0){ tv.push(t.x); const [y,m,d]=t.d.split('-'); tt.push(t.virt?`<i>${d}/${m}</i>`:`${d}/${m}`); } });
+  return {'xaxis.tickvals':tv,'xaxis.ticktext':tt};
+}
+function yRange(x0,x1){
+  let lo=Infinity,hi=-Infinity;
+  for(let i=Math.max(0,Math.floor(x0));i<=Math.min(N-1,Math.ceil(x1));i++){ lo=Math.min(lo,C.l[i]); hi=Math.max(hi,C.h[i]); }
+  if(!isFinite(lo)){ COLS.forEach(c=>{ if(c.x1>=x0&&c.x0<=x1){ ['Top','Bottom'].forEach(k=>{ const v=c.lv[k]; if(v!=null){ lo=Math.min(lo,v); hi=Math.max(hi,v);} }); } }); }
+  if(!isFinite(lo)) return [S[0],S[S.length-1]];
+  // incluir los strikes del rango visible del heatmap sin aplastar las velas: margen = 60% del rango de precio
+  const span=Math.max(hi-lo, (S[S.length-1]-S[0])*0.15, 1e-6), p=span*0.6;
+  const r=[Math.max(S[0],lo-p), Math.min(S[S.length-1],hi+p)];
+  // si las velas quedan fuera del rango de strikes, mostrar las velas igual
+  return (r[0]<r[1] && r[0]<=hi && r[1]>=lo) ? [Math.min(r[0],lo-span*0.05), Math.max(r[1],hi+span*0.05)] : [lo-span*0.1, hi+span*0.1];
+}
+
+/* ───────────────────────────── render ───────────────────────────── */
+const HT='%{customdata[1]}<br>Strike %{y}<br>OI neto %{customdata[0]:,.0f}<br>%{customdata[2]:.0f}% del máx/mín de su escala<extra></extra>';
+let bound=false;
+function render(keepView){
+  const gd=$('chart');
+  let xr=null, yr=null;
+  if(keepView && gd.layout && gd.layout.xaxis && gd.layout.xaxis.range){ xr=gd.layout.xaxis.range.slice(); yr=gd.layout.yaxis.range.slice(); }
+  // seguir precio: si la última vela estaba a la vista y llegaron velas nuevas, desplazar la vista
+  if(xr && GROW>0 && $('liveFollow').checked && xr[1] >= (N-GROW)-1.5 && xr[0] <= (N-GROW)-1){ xr=[xr[0]+GROW, xr[1]+GROW]; }
+  if(yr && $('liveFollow').checked && LIVE.spot && $('liveOn').checked){
+    const v=LIVE.spot.spot, pad=(yr[1]-yr[0])*0.05;
+    if(v>yr[1]-pad) yr=[yr[0]+(v-yr[1]+2*pad), v+2*pad]; else if(v<yr[0]+pad) yr=[v-2*pad, yr[1]-(yr[0]-v+2*pad)];
+  }
+  GROW=0;
+  const YE=yEdges();
+  const heat=(L,name,op)=>({type:'heatmap',x:L.edges,y:YE,z:[[null]],colorscale:colorscale(),showscale:false,opacity:op,
+      hoverongaps:false,hovertemplate:HT,name,showlegend:false,visible:$(name==='Vencidos'?'hmPast':'hmFut').checked});
+  const sl=(a,i0,i1)=>a.slice(i0,i1), ix=(i0,i1)=>[...Array(Math.max(0,i1-i0)).keys()].map(i=>i+i0);
+  const candles={type:'candlestick',x:ix(0,NC),open:sl(C.o,0,NC),high:sl(C.h,0,NC),low:sl(C.l,0,NC),close:sl(C.c,0,NC),name:TICK,text:sl(C.t,0,NC),hoverinfo:'text+y',
+    increasing:{line:{color:'#e6e6e6',width:1},fillcolor:'#e6e6e6'},
+    decreasing:{line:{color:'#7d8596',width:1},fillcolor:'#1b1f27'},whiskerwidth:0,visible:$('cdOn').checked};
+  const levels=LV_KEYS.map(k=>({type:'scatter',mode:'lines',...levelXY(k),hoverinfo:'text',name:k,connectgaps:false,
+    visible:LVS[k].vis&&$('lvOn').checked,line:{color:LVS[k].color,width:LVS[k].width,dash:LVS[k].dash}}));
+  const liveC={type:'candlestick',x:ix(NC,N),open:sl(C.o,NC,N),high:sl(C.h,NC,N),low:sl(C.l,NC,N),close:sl(C.c,NC,N),
+    name:'En vivo',text:sl(C.t,NC,N),hoverinfo:'text+y',showlegend:N>NC,
+    increasing:{line:{color:'#22d3ee',width:1},fillcolor:'#22d3ee'},
+    decreasing:{line:{color:'#22d3ee',width:1},fillcolor:'#0f1115'},whiskerwidth:0,visible:$('cdOn').checked};
+  const r0 = xr || vOI;
+  const layout={
+    paper_bgcolor:'#0f1115', plot_bgcolor:'#0f1115', font:{color:'#d7dbe3',size:11},
+    margin:{l:10,r:60,t:56,b:40}, dragmode:'pan', hovermode:'closest', showlegend:true, uirevision:TICK+'|'+cur.tf,
+    legend:{orientation:'h',x:0.35,y:1.06,bgcolor:'rgba(0,0,0,0)'},
+    xaxis:{range:r0,rangeslider:{visible:false},gridcolor:'#1e232c',zeroline:false},
+    yaxis:{side:'right',range:yr||yRange(...r0),gridcolor:'#1e232c',zeroline:false},
+    title:{text:`${TICK}${TFL?' '+TFL:''} · OI neto por strike y vencimiento`,x:0.01,font:{size:13}},
+    shapes:[{type:'line',x0:N-0.5,x1:N-0.5,yref:'paper',y0:0,y1:1,line:{color:'#8a92a3',width:1,dash:'dash'}}],
+    annotations:[{x:N-0.5,yref:'paper',y:1,text:N?'última vela → vencimientos':'sin velas → vencimientos',showarrow:false,xanchor:'left',
+                  font:{size:10,color:'#8a92a3'},bgcolor:'rgba(15,17,21,.7)'}]
+  };
+  if($('liveOn').checked && LIVE.spot){
+    const v=LIVE.spot.spot, col=liveAge()>180?'#f59e0b':'#22d3ee';
+    layout.shapes.push({type:'line',xref:'paper',x0:0,x1:1,y0:v,y1:v,line:{color:col,width:1,dash:'dot'}});
+    layout.annotations.push({xref:'paper',x:1,xanchor:'left',y:v,yanchor:'middle',text:`<b>${v.toFixed(2)}</b>`,showarrow:false,
+      font:{size:10,color:'#0f1115'},bgcolor:col,borderpad:2});
+  }
+  const tk=ticks(...r0); layout.xaxis.tickvals=tk['xaxis.tickvals']; layout.xaxis.ticktext=tk['xaxis.ticktext'];
+  busy=true;
+  Plotly.react(gd,[heat(PAST,'Vencidos',+$('op').value),heat(FUT,'Futuro',+$('opF').value),candles,...levels,liveC],layout,
+               {responsive:true,scrollZoom:true,displaylogo:false}).then(()=>{
+    busy=false;
+    if(!bound){ bindChart(gd); bound=true; }
+    refreshHeat(); paintLvBtns();
+  });
+}
+let busy=false;
+function bindChart(gd){
+  gd.on('plotly_relayout',ev=>{
+    if(busy) return; const r=ev['xaxis.range'], x0=r?r[0]:ev['xaxis.range[0]'], x1=r?r[1]:ev['xaxis.range[1]']; if(x0===undefined) return;
+    busy=true; Plotly.relayout(gd,ticks(x0,x1)).then(()=>busy=false);
+  });
+  gd.on('plotly_click',ev=>{
+    const p=(ev.points||[]).find(p=>p.curveNumber>=3); if(!p) return;
+    openLv(LV_KEYS[p.curveNumber-3], ev.event.clientX, ev.event.clientY);
+  });
+}
+function refreshHeat(){
+  const gd=$('chart'); if(!gd.data) return;
+  const sc=$('scale').value, all=[...PAST.data,...FUT.data];
+  let rP = sc==='all' ? refOf(all) : refOf(PAST.data), rF = sc==='all' ? rP : refOf(FUT.data);
+  if(sc==='pctl'){
+    const A=[]; all.forEach(c=>c&&c.z.forEach(v=>{ if(v) A.push(Math.abs(v)); }));
+    const m=pct(A,+$('clip').value)||1, R=refOf(all);
+    rP = rF = {pos:m, neg:m, max:R.max, min:R.min};
+  }
+  const a=buildZ(PAST,rP), b=buildZ(FUT,rF);
+  Plotly.restyle(gd,{z:[a.z,b.z],customdata:[a.cd,b.cd],zmin:[-1,-1],zmax:[1,1],colorscale:[colorscale(),colorscale()]},[0,1]);
+  const f=v=>Math.round(v).toLocaleString('en-US');
+  $('scaleInfo').innerHTML = sc==='day' ? 'Cada vencimiento usa su propio máx/mín.'
+    : sc==='all' ? `Archivo: máx ${f(rP.max)} · mín ${f(rP.min)}`
+    : sc==='pctl' ? `|OI| percentil ${$('clip').value} de todo el archivo = ±${f(rP.pos)} (mismo para calls y puts)`
+    : `Vencidos: máx ${f(rP.max)} · mín ${f(rP.min)}<br>Futuros: máx ${f(rF.max)} · mín ${f(rF.min)}`;
+}
+
+/* ───────────────────────────── controles ───────────────────────────── */
+const CTRL=['op','opF','mode','scale','clip','gam','cPos','cNeg','hmPast','hmFut','lvOn','cdOn','liveOn','liveSec','liveFollow','liveOff','liveSess'];
+function saveCtrl(){ store.set('ctrl',Object.fromEntries(CTRL.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))); }
+function loadCtrl(){ const s=store.get('ctrl',{}); CTRL.forEach(id=>{ if(id in s){ if($(id).type==='checkbox') $(id).checked=s[id]; else $(id).value=s[id]; } }); }
+function labels(){ $('opV').textContent=(+$('op').value).toFixed(2); $('opFV').textContent=(+$('opF').value).toFixed(2);
+                   $('clipV').textContent=$('clip').value; $('gamV').textContent=(+$('gam').value).toFixed(2); }
+const gd=()=>$('chart');
+const recolor=()=>{ Plotly.restyle(gd(),{colorscale:[colorscale(),colorscale()]},[0,1]); saveCtrl(); };
+$('op').oninput =()=>{ labels(); Plotly.restyle(gd(),{opacity:+$('op').value},[0]); saveCtrl(); };
+$('opF').oninput=()=>{ labels(); Plotly.restyle(gd(),{opacity:+$('opF').value},[1]); saveCtrl(); };
+$('hmPast').onchange=()=>{ Plotly.restyle(gd(),{visible:$('hmPast').checked},[0]); saveCtrl(); };
+$('hmFut').onchange =()=>{ Plotly.restyle(gd(),{visible:$('hmFut').checked},[1]); saveCtrl(); };
+$('cdOn').onchange  =()=>{ Plotly.restyle(gd(),{visible:$('cdOn').checked},[2,6]); saveCtrl(); };
+$('lvOn').onchange  =()=>{ Plotly.restyle(gd(),{visible:LV_KEYS.map(k=>LVS[k].vis && $('lvOn').checked)},LV_KEYS.map(LV_IDX)); saveCtrl(); };
+['cPos','cNeg'].forEach(id=>$(id).oninput=recolor);
+$('gam').oninput=()=>{ labels(); recolor(); };
+['clip','mode'].forEach(id=>$(id).addEventListener(id==='clip'?'input':'change',()=>{ labels(); refreshHeat(); saveCtrl(); }));
+let lastScale=$('scale').value;
+$('scale').addEventListener('change',()=>{ const v=$('scale').value;
+  if(v==='pctl' && +$('clip').value===100){ $('clip').value=97; }
+  else if(lastScale==='pctl' && v!=='pctl' && +$('clip').value===97){ $('clip').value=100; }
+  lastScale=v; labels(); refreshHeat(); saveCtrl(); });
+const view=r=>Plotly.relayout(gd(),{'xaxis.range':r,'yaxis.range':yRange(...r),...ticks(...r)});
+$('vOI').onclick=()=>view(vOI); $('vFut').onclick=()=>view(vFut); $('vAll').onclick=()=>view(vAll);
+$('tkSel').onchange=()=>{ cur.ticker=$('tkSel').value; cur.tf=resolveTf(cur.ticker,cur.tf); oiSig=csvSig=''; loadAll(false,false); };
+$('tfSel').onchange=()=>{ cur.tf=$('tfSel').value||null; csvSig=''; loadAll(false,false); };
+$('refresh').onclick=()=>{ oiSig=csvSig=''; loadAll(true,false); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeLv(); if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key==='r'||e.key==='R') $('refresh').click();
+  if(e.key==='p'||e.key==='P') toggleSide(); });
+
+[['Verde/Rojo','#16c784','#ea3943'],['Azul/Naranja','#3b82f6','#f97316'],['Cian/Magenta','#22d3ee','#e879f9'],
+ ['Teal/Coral','#2dd4bf','#fb7185'],['Lima/Púrpura','#a3e635','#a855f7'],['Mono','#f5f5f5','#525866']].forEach(([n,p,q])=>{
+  const b=document.createElement('button');
+  b.innerHTML=`<span class="sw" style="background:linear-gradient(90deg,${q},${p})"></span>${n}`;
+  b.onclick=()=>{ $('cPos').value=p; $('cNeg').value=q; recolor(); };
+  $('presets').appendChild(b);
+});
+
+/* ───────────────────────────── menú de estilo de niveles ───────────────────────────── */
+let curLv=null;
+function applyLv(k){
+  const c=LVS[k], d=levelXY(k);
+  Plotly.restyle(gd(),{x:[d.x],y:[d.y],text:[d.text],visible:[c.vis && $('lvOn').checked],'line.color':c.color,'line.width':c.width,'line.dash':c.dash},[LV_IDX(k)]);
+  saveLV(); paintLvBtns();
+}
+function openLv(k,cx,cy){
+  curLv=k; const c=LVS[k], m=$('lvMenu');
+  $('lvName').innerHTML=`<span class="lvSw" style="display:inline-block;background:${c.color};margin-right:6px;vertical-align:middle"></span>${k}`;
+  $('lmVis').checked=c.vis; $('lmCol').value=c.color; $('lmW').value=c.width; $('lmWV').textContent=(+c.width).toFixed(1);
+  $('lmDash').value=c.dash; $('lmConn').checked=c.conn;
+  m.style.display='block';
+  const W=m.offsetWidth, H=m.offsetHeight;
+  m.style.left=Math.min(cx+8, innerWidth-W-8)+'px'; m.style.top=Math.min(cy+8, innerHeight-H-8)+'px';
+}
+const closeLv=()=>{ $('lvMenu').style.display='none'; curLv=null; };
+const upd=f=>()=>{ if(!curLv) return; f(LVS[curLv]); applyLv(curLv); openLv(curLv,$('lvMenu').offsetLeft-8,$('lvMenu').offsetTop-8); };
+$('lmVis').onchange = upd(c=>c.vis=$('lmVis').checked);
+$('lmCol').oninput  = upd(c=>c.color=$('lmCol').value);
+$('lmW').oninput    = upd(c=>c.width=+$('lmW').value);
+$('lmDash').onchange= upd(c=>c.dash=$('lmDash').value);
+$('lmConn').onchange= upd(c=>c.conn=$('lmConn').checked);
+$('lmReset').onclick= upd(c=>Object.assign(c,LV_DEF[curLv]));
+$('lvClose').onclick=closeLv;
+document.addEventListener('mousedown',e=>{
+  if($('lvMenu').style.display==='block' && !$('lvMenu').contains(e.target) && !e.target.closest('#lvBtns')) closeLv();
+});
+function paintLvBtns(){
+  $('lvBtns').innerHTML='';
+  LV_KEYS.forEach(k=>{ const b=document.createElement('button'), c=LVS[k];
+    b.innerHTML=`<span class="lvSw" style="background:${c.color};height:${Math.max(2,c.width)}px;opacity:${c.vis?1:.3}"></span>${k} ⚙`;
+    b.onclick=()=>{ const r=b.getBoundingClientRect(); openLv(k,r.left,r.bottom); };
+    $('lvBtns').appendChild(b); });
+}
+
+/* ───────────────────────────── arranque + auto-refresh ───────────────────────────── */
+/* ── v1.1: panel izquierdo colapsable [P] ── */
+function setSide(collapsed, animate){
+  const sd=$('side'); sd.classList.toggle('collapsed',collapsed);
+  $('sideTgl').textContent = collapsed ? '› PANEL' : '‹';
+  $('sideTgl').title = collapsed ? 'Mostrar panel [P]' : 'Ocultar panel [P]';
+  store.set('sideCollapsed',collapsed); closeLv();
+  const fit=()=>{ const g=$('chart'); if(g.data) Plotly.Plots.resize(g); };
+  if(animate) setTimeout(fit,200); else fit();
+}
+const toggleSide=()=>setSide(!$('side').classList.contains('collapsed'),true);
+$('sideTgl').onclick=e=>{ e.stopPropagation(); toggleSide(); };
+$('side').addEventListener('click',()=>{ if($('side').classList.contains('collapsed')) toggleSide(); });
+setSide(store.get('sideCollapsed',false),false);
+
+loadCtrl(); lastScale=$('scale').value; labels(); paintLvBtns();
+$('liveOn').onchange=()=>{ saveCtrl(); scheduleLive(); liveTick(true); };
+$('liveSec').onchange=()=>{ saveCtrl(); scheduleLive(); };
+$('liveFollow').onchange=()=>saveCtrl();
+$('liveOff').onchange=()=>{ saveCtrl(); LIVE.sig=''; liveTick(true); };
+$('liveSess').onchange=()=>{ saveCtrl(); if(OI){ buildModel(); render(true); paintLive(); } };
+scheduleLive();
+setInterval(()=>{ if($('liveOn').checked && LIVE.spot) paintLive(); },5000);   // reloj "hace X s" 
+loadAll(false,true);
+let lastRefresh=Date.now();
+setInterval(()=>{ if(Date.now()-lastRefresh>=REFRESH_MS){ lastRefresh=Date.now(); loadAll(true,false); } },1000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Date.now()-lastRefresh>15000){ lastRefresh=Date.now(); loadAll(true,false); } });
+</script></body></html>
