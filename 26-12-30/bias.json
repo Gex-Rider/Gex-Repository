@@ -1,0 +1,978 @@
+{
+  "Bias": "CONFLICTED",
+  "Confidence": 9.2,
+  "MarketState": "PINNING",
+  "Strategy": "WAIT_CONFIRM",
+  "Risk": "LOW",
+  "EntryZone": null,
+  "Targets": [
+    {
+      "Level": 7465.0,
+      "Type": "LONG_CALL_WALL"
+    },
+    {
+      "Level": 7475.0,
+      "Type": "MAXGEX"
+    },
+    {
+      "Level": 7453.88,
+      "Type": "ZERO_OI"
+    }
+  ],
+  "Invalidation": {
+    "Level": 0,
+    "Type": ""
+  },
+  "RefActivo": "ES",
+  "Plan": {
+    "Lado": null,
+    "Operable": false,
+    "Codigo": "NO_DIRECTION",
+    "Motivo": "sin direcci\u00f3n clara",
+    "U": 29.01
+  },
+  "Narrative": "Market is CONFLICTED \u2014 Core and Tech indices are diverging. Reduce size, wait for confirmation above/below key flip levels before taking directional exposure.",
+  "Warnings": [
+    "SPLIT MARKET \u2014 CORE y TECH divergentes",
+    "SPLIT MARKET 3 bull vs 3 bear"
+  ],
+  "Drivers": {
+    "GammaState": "ALIGNED_BULL",
+    "DealerRegime": "LONG_GAMMA_PINNING",
+    "Positioning": "LONG_GAMMA_DISTRIBUTION",
+    "VIXConf": "POSITIVE",
+    "Confluence": 3.7,
+    "SqueezeImm": true,
+    "PanicImm": true,
+    "BestSignal": "ZERO_CROSS_UP"
+  },
+  "Diagnostics": {
+    "DirectionalScore": 61.5,
+    "RegimeScore": 50.0,
+    "MomentumScore": 44.6,
+    "RiskScore": 22.6,
+    "TimingScore": "NEUTRAL",
+    "GammaAlign": 87.8,
+    "TradeBias": "NEUTRAL",
+    "TradeConf": 0.0,
+    "ExpectedMove": "PIN",
+    "CoreBias": "BULLISH",
+    "TechBias": "BEARISH",
+    "GlobalBias": "CONFLICTED",
+    "Consensus": 0.39,
+    "Conflict": true,
+    "NarrativeDetail": {
+      "Regime": "Dealers are long gamma \u2014 they absorb volatility and rebalance against the trend, creating a mean-reverting environment.",
+      "Structure": "Spot is above both GEX flip levels (ZERO vol and ZERO_OI). Gamma structure is fully aligned bullish \u2014 dealers are long gamma and provide a floor on both measures.",
+      "Levels": "Target at 7465 (Long Call Wall). next level 7475 (Maxgex). support at 7454 (Zero Oi). short call wall near spot \u2014 break above may trigger gamma squeeze. short put wall near spot \u2014 break below may trigger panic cascade.",
+      "Plan": "Market is CONFLICTED \u2014 Core and Tech indices are diverging. Reduce size, wait for confirmation above/below key flip levels before taking directional exposure.",
+      "Risk": "Risk is LOW \u2014 dealer stress contained and structure stable. VIX at 15.8 \u2014 normal regime. Top signal: ZERO CROSS UP.",
+      "Full": "Market is CONFLICTED \u2014 Core and Tech indices diverging. Confluence score 3.7/10. No directional edge. Wait for alignment before committing capital."
+    },
+    "SessionPlaybook": {
+      "Bias": "FLAT",
+      "Execution": "WAIT_CONFIRM",
+      "MarketStructure": "RANGE_DAY",
+      "Confidence": "LOW",
+      "BestEntryZone": "NO_TRADE",
+      "TargetZone1": 7465.0,
+      "TargetZone1_label": "LONG_CALL_WALL",
+      "TargetZone2": 7475.0,
+      "TargetZone2_label": "MAXGEX",
+      "TargetZone3": 7453.88,
+      "TargetZone3_label": "ZERO_OI",
+      "Invalidation": 0,
+      "Invalidation_label": "",
+      "RiskReward": "\u2014",
+      "ExpectedBehavior": "Dealers long gamma. Spot likely to revert to pin/ZERO level.",
+      "RiskWarning": "Range-bound day \u2014 fade breakouts, target the mean."
+    }
+  },
+  "AssetPlaybooks": {
+    "ES": {
+      "Ticker": "ES",
+      "Bias": "BULLISH",
+      "Confidence": 25.5,
+      "State": "PINNING",
+      "Strategy": "WAIT",
+      "GammaState": "ALIGNED_BULL",
+      "SqueezeImm": true,
+      "EntryZone": {
+        "Low": null,
+        "High": null,
+        "Logic": "LOW_CONFIDENCE"
+      },
+      "Plan": {
+        "Lado": null,
+        "Operable": false,
+        "Codigo": "LOW_CONFIDENCE",
+        "Motivo": "confianza 26, m\u00ednimo 40",
+        "U": 29.01
+      },
+      "Targets": [
+        {
+          "Level": 7475.0,
+          "Type": "MAXGEX",
+          "Fuentes": [
+            "MAXGEX",
+            "SHORT_CALL_WALL",
+            "MAXCP",
+            "MAX_vGEX"
+          ],
+          "Peso": 9.5
+        },
+        {
+          "Level": 7550.0,
+          "Type": "WALL_ABOVE",
+          "Fuentes": [
+            "WALL_ABOVE"
+          ],
+          "Peso": 1.5
+        }
+      ],
+      "Supports": [
+        {
+          "Level": 7453.88,
+          "Type": "ZERO_OI",
+          "Fuentes": [
+            "ZERO_OI",
+            "MINGEX",
+            "ZERO_VOL"
+          ],
+          "Peso": 7.0
+        },
+        {
+          "Level": 7425.0,
+          "Type": "MIN_vGEX",
+          "Fuentes": [
+            "MIN_vGEX"
+          ],
+          "Peso": 2.0
+        },
+        {
+          "Level": 7400.0,
+          "Type": "MINCP",
+          "Fuentes": [
+            "MINCP",
+            "WALL_BELOW"
+          ],
+          "Peso": 3.5
+        }
+      ],
+      "Invalidation": {
+        "Level": 7397.1,
+        "Type": "WALL_BELOW",
+        "Nivel": 7400.0,
+        "Fuentes": [
+          "MINCP",
+          "WALL_BELOW"
+        ]
+      },
+      "Narrative": "ES dealers long gamma absorbing vol \u2014 spot tends to revert toward 7448.72.",
+      "Spot": 7454.75,
+      "Regime": "LONG_GAMMA_PINNING",
+      "LongScore": 45.9,
+      "ShortScore": 43.4
+    },
+    "SPX": {
+      "Ticker": "SPX",
+      "Bias": "BEARISH",
+      "Confidence": 58.2,
+      "State": "PINNING",
+      "Strategy": "SELL_RANGE_HIGH",
+      "GammaState": "ALIGNED_BEAR",
+      "SqueezeImm": false,
+      "EntryZone": {
+        "Low": 7401.44,
+        "High": 7441.37,
+        "Logic": "RALLY_SELL"
+      },
+      "Plan": {
+        "Lado": "SHORT",
+        "Operable": true,
+        "Codigo": "RALLY_SELL",
+        "Motivo": "esperar rebote a 7401.44",
+        "U": 28.77,
+        "T1": 7350.0,
+        "T1Fuente": "MINGEX",
+        "T2": null,
+        "T2Fuente": null,
+        "INV": 7452.88,
+        "InvFuente": "MAXGEX",
+        "RR": 0.73,
+        "ZonaLow": 7401.44,
+        "ZonaHigh": 7441.37,
+        "EnZona": false
+      },
+      "Targets": [
+        {
+          "Level": 7350.0,
+          "Type": "MINGEX",
+          "Fuentes": [
+            "MINGEX",
+            "WALL_BELOW"
+          ],
+          "Peso": 4.0
+        }
+      ],
+      "Supports": [
+        {
+          "Level": 7395.13,
+          "Type": "ZERO_OI",
+          "Fuentes": [
+            "ZERO_OI",
+            "ZERO_VOL",
+            "LONG_CALL_WALL"
+          ],
+          "Peso": 6.0
+        },
+        {
+          "Level": 7420.0,
+          "Type": "MAXCP",
+          "Fuentes": [
+            "MAXCP",
+            "MAX_vGEX"
+          ],
+          "Peso": 4.0
+        },
+        {
+          "Level": 7450.0,
+          "Type": "MAXGEX",
+          "Fuentes": [
+            "MAXGEX",
+            "SHORT_CALL_WALL",
+            "WALL_ABOVE"
+          ],
+          "Peso": 7.0
+        }
+      ],
+      "Invalidation": {
+        "Level": 7452.88,
+        "Type": "MAXGEX",
+        "Nivel": 7450.0,
+        "Fuentes": [
+          "MAXGEX",
+          "SHORT_CALL_WALL",
+          "WALL_ABOVE"
+        ]
+      },
+      "Narrative": "SPX dealers long gamma absorbing vol \u2014 spot tends to revert toward 7398.08.",
+      "Spot": 7393.4,
+      "Regime": "LONG_GAMMA_PINNING",
+      "LongScore": 37.0,
+      "ShortScore": 51.7
+    },
+    "SPY": {
+      "Ticker": "SPY",
+      "Bias": "BULLISH",
+      "Confidence": 38.7,
+      "State": "PINNING",
+      "Strategy": "WAIT",
+      "GammaState": "ALIGNED_BULL",
+      "SqueezeImm": false,
+      "EntryZone": {
+        "Low": null,
+        "High": null,
+        "Logic": "LOW_CONFIDENCE"
+      },
+      "Plan": {
+        "Lado": null,
+        "Operable": false,
+        "Codigo": "LOW_CONFIDENCE",
+        "Motivo": "confianza 39, m\u00ednimo 40",
+        "U": 2.87
+      },
+      "Targets": [
+        {
+          "Level": 738.0,
+          "Type": "MAXGEX",
+          "Fuentes": [
+            "MAXGEX",
+            "WALL_ABOVE"
+          ],
+          "Peso": 4.5
+        }
+      ],
+      "Supports": [
+        {
+          "Level": 736.04,
+          "Type": "ZERO_OI",
+          "Fuentes": [
+            "ZERO_OI"
+          ],
+          "Peso": 2.5
+        },
+        {
+          "Level": 735.45,
+          "Type": "ZERO_VOL",
+          "Fuentes": [
+            "ZERO_VOL"
+          ],
+          "Peso": 2.0
+        },
+        {
+          "Level": 732.0,
+          "Type": "WALL_BELOW",
+          "Fuentes": [
+            "WALL_BELOW"
+          ],
+          "Peso": 1.5
+        }
+      ],
+      "Invalidation": {
+        "Level": 731.71,
+        "Type": "WALL_BELOW",
+        "Nivel": 732.0,
+        "Fuentes": [
+          "WALL_BELOW"
+        ]
+      },
+      "Narrative": "SPY dealers long gamma absorbing vol \u2014 spot tends to revert toward 735.45.",
+      "Spot": 736.3,
+      "Regime": "LONG_GAMMA_PINNING",
+      "LongScore": 47.2,
+      "ShortScore": 48.0
+    },
+    "NQ": {
+      "Ticker": "NQ",
+      "Bias": "BEARISH",
+      "Confidence": 21.8,
+      "State": "TREND_DOWN",
+      "Strategy": "WAIT",
+      "GammaState": "ALIGNED_BULL",
+      "SqueezeImm": true,
+      "EntryZone": {
+        "Low": null,
+        "High": null,
+        "Logic": "LOW_CONFIDENCE"
+      },
+      "Plan": {
+        "Lado": null,
+        "Operable": false,
+        "Codigo": "LOW_CONFIDENCE",
+        "Motivo": "confianza 22, m\u00ednimo 40",
+        "U": 136.63
+      },
+      "Targets": [
+        {
+          "Level": 27950.0,
+          "Type": "MINGEX",
+          "Fuentes": [
+            "MINGEX",
+            "WALL_BELOW"
+          ],
+          "Peso": 4.0
+        }
+      ],
+      "Supports": [
+        {
+          "Level": 28090.0,
+          "Type": "MAXGEX",
+          "Fuentes": [
+            "MAXGEX",
+            "SHORT_CALL_WALL",
+            "MAXCP",
+            "MAX_vGEX",
+            "LONG_CALL_WALL"
+          ],
+          "Peso": 11.0
+        },
+        {
+          "Level": 28500.0,
+          "Type": "WALL_ABOVE",
+          "Fuentes": [
+            "WALL_ABOVE"
+          ],
+          "Peso": 1.5
+        }
+      ],
+      "Invalidation": {
+        "Level": 28513.66,
+        "Type": "WALL_ABOVE",
+        "Nivel": 28500.0,
+        "Fuentes": [
+          "WALL_ABOVE"
+        ]
+      },
+      "Narrative": "NQ dealers long gamma in trend \u2014 they hedge against the move: slow grind, shallow pullbacks.",
+      "Spot": 28086.75,
+      "Regime": "LONG_GAMMA_TREND",
+      "LongScore": 45.5,
+      "ShortScore": 38.3
+    },
+    "NDX": {
+      "Ticker": "NDX",
+      "Bias": "BEARISH",
+      "Confidence": 37.0,
+      "State": "PINNING",
+      "Strategy": "WAIT",
+      "GammaState": "VOL_BEAR_OI_BULL",
+      "SqueezeImm": false,
+      "EntryZone": {
+        "Low": null,
+        "High": null,
+        "Logic": "LOW_CONFIDENCE"
+      },
+      "Plan": {
+        "Lado": null,
+        "Operable": false,
+        "Codigo": "LOW_CONFIDENCE",
+        "Motivo": "confianza 37, m\u00ednimo 40",
+        "U": 135.02
+      },
+      "Targets": [
+        {
+          "Level": 27600.0,
+          "Type": "MINGEX",
+          "Fuentes": [
+            "MINGEX"
+          ],
+          "Peso": 2.5
+        },
+        {
+          "Level": 26600.0,
+          "Type": "WALL_BELOW",
+          "Fuentes": [
+            "WALL_BELOW"
+          ],
+          "Peso": 1.5
+        }
+      ],
+      "Supports": [
+        {
+          "Level": 27757.36,
+          "Type": "ZERO_VOL",
+          "Fuentes": [
+            "ZERO_VOL"
+          ],
+          "Peso": 2.0
+        },
+        {
+          "Level": 27800.0,
+          "Type": "MAXGEX",
+          "Fuentes": [
+            "MAXGEX",
+            "WALL_ABOVE"
+          ],
+          "Peso": 4.5
+        }
+      ],
+      "Invalidation": {
+        "Level": 27813.5,
+        "Type": "MAXGEX",
+        "Nivel": 27800.0,
+        "Fuentes": [
+          "MAXGEX",
+          "WALL_ABOVE"
+        ]
+      },
+      "Narrative": "NDX dealers long gamma absorbing vol \u2014 spot tends to revert toward 27757.36.",
+      "Spot": 27755.77,
+      "Regime": "LONG_GAMMA_PINNING",
+      "LongScore": 47.4,
+      "ShortScore": 49.0
+    },
+    "QQQ": {
+      "Ticker": "QQQ",
+      "Bias": "BULLISH",
+      "Confidence": 38.7,
+      "State": "PINNING",
+      "Strategy": "WAIT",
+      "GammaState": "ALIGNED_BULL",
+      "SqueezeImm": false,
+      "EntryZone": {
+        "Low": null,
+        "High": null,
+        "Logic": "LOW_CONFIDENCE"
+      },
+      "Plan": {
+        "Lado": null,
+        "Operable": false,
+        "Codigo": "LOW_CONFIDENCE",
+        "Motivo": "confianza 39, m\u00ednimo 40",
+        "U": 3.29
+      },
+      "Targets": [
+        {
+          "Level": 680.0,
+          "Type": "WALL_ABOVE",
+          "Fuentes": [
+            "WALL_ABOVE"
+          ],
+          "Peso": 1.5
+        }
+      ],
+      "Supports": [
+        {
+          "Level": 675.0,
+          "Type": "MAXGEX",
+          "Fuentes": [
+            "MAXGEX"
+          ],
+          "Peso": 3.0
+        },
+        {
+          "Level": 674.07,
+          "Type": "ZERO_VOL",
+          "Fuentes": [
+            "ZERO_VOL"
+          ],
+          "Peso": 2.0
+        },
+        {
+          "Level": 673.41,
+          "Type": "ZERO_OI",
+          "Fuentes": [
+            "ZERO_OI"
+          ],
+          "Peso": 2.5
+        }
+      ],
+      "Invalidation": {
+        "Level": 659.67,
+        "Type": "MINGEX",
+        "Nivel": 660.0,
+        "Fuentes": [
+          "MINGEX",
+          "WALL_BELOW"
+        ]
+      },
+      "Narrative": "QQQ dealers long gamma absorbing vol \u2014 spot tends to revert toward 674.07.",
+      "Spot": 676.35,
+      "Regime": "LONG_GAMMA_PINNING",
+      "LongScore": 47.4,
+      "ShortScore": 48.5
+    }
+  },
+  "OpportunityRank": {
+    "BestLongs": [
+      "QQQ",
+      "SPY",
+      "ES"
+    ],
+    "BestShorts": [
+      "SPX",
+      "NDX",
+      "NQ"
+    ],
+    "RankingTable": [
+      {
+        "Activo": "SPX",
+        "Bias": "BEARISH",
+        "Confidence": 58.2,
+        "Score": 40.8,
+        "Strategy": "SELL_RANGE_HIGH",
+        "State": "PINNING",
+        "LongScore": 37.0,
+        "ShortScore": 51.7
+      },
+      {
+        "Activo": "QQQ",
+        "Bias": "BULLISH",
+        "Confidence": 38.7,
+        "Score": 23.7,
+        "Strategy": "WAIT",
+        "State": "PINNING",
+        "LongScore": 47.4,
+        "ShortScore": 48.5
+      },
+      {
+        "Activo": "SPY",
+        "Bias": "BULLISH",
+        "Confidence": 38.7,
+        "Score": 23.5,
+        "Strategy": "WAIT",
+        "State": "PINNING",
+        "LongScore": 47.2,
+        "ShortScore": 48.0
+      },
+      {
+        "Activo": "NDX",
+        "Bias": "BEARISH",
+        "Confidence": 37.0,
+        "Score": 22.8,
+        "Strategy": "WAIT",
+        "State": "PINNING",
+        "LongScore": 47.4,
+        "ShortScore": 49.0
+      },
+      {
+        "Activo": "ES",
+        "Bias": "BULLISH",
+        "Confidence": 25.5,
+        "Score": 16.3,
+        "Strategy": "WAIT",
+        "State": "PINNING",
+        "LongScore": 45.9,
+        "ShortScore": 43.4
+      },
+      {
+        "Activo": "NQ",
+        "Bias": "BEARISH",
+        "Confidence": 21.8,
+        "Score": 16.0,
+        "Strategy": "WAIT",
+        "State": "TREND_DOWN",
+        "LongScore": 45.5,
+        "ShortScore": 38.3
+      }
+    ]
+  },
+  "per_asset": {
+    "ES": {
+      "bias": "BULLISH",
+      "confidence": 25.5,
+      "regime": "LONG_GAMMA_PINNING",
+      "regime_conf": 54.8,
+      "regime_dur": 113,
+      "positioning": "LONG_GAMMA_DISTRIBUTION",
+      "long_score": 45.9,
+      "short_score": 43.4,
+      "ts_conf": 5.0,
+      "oi_score": 54.8,
+      "struct_score": 100.0,
+      "gex_profile": 78.7,
+      "vgex_score": 83.2,
+      "vgex_bias": "BULLISH",
+      "dex_score": 90.0,
+      "inv_score": 52.8,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 90.0,
+      "eod_accel": 1.0,
+      "vanna_score": 62.7,
+      "flow_score": 32.3,
+      "surface_score": 58.0,
+      "surf_instab": 21.3,
+      "pin_prob": 0.15,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 22.8,
+      "absorb_score": 0.0,
+      "exhaust_score": 35.0,
+      "squeeze_score": 25.1,
+      "panic_score": 16.8,
+      "vol_score": 49.7,
+      "signal_boost": 0.0,
+      "charm_cascade": false,
+      "magnet": 7455.0,
+      "wall_above": 7550.0,
+      "wall_below": 7400.0,
+      "inv_walls": {
+        "short_call_wall": 7475.0,
+        "short_put_wall": 7120.0,
+        "long_call_wall": 7465.0,
+        "long_put_wall": 7350.0,
+        "sc_moneyness": "OTM_CALL",
+        "sp_moneyness": "OTM_PUT",
+        "lc_moneyness": "OTM_CALL",
+        "lp_moneyness": "OTM_PUT",
+        "sc_weight": 0.112,
+        "sp_weight": 0.382,
+        "lc_weight": 0.156,
+        "lp_weight": 0.35,
+        "squeeze_imminent": true,
+        "panic_imminent": false
+      },
+      "zero": 7448.72,
+      "zero_oi": 7453.88,
+      "spot": 7454.75,
+      "gamma_zero_state": "ALIGNED_BULL"
+    },
+    "SPX": {
+      "bias": "BEARISH",
+      "confidence": 58.2,
+      "regime": "LONG_GAMMA_PINNING",
+      "regime_conf": 57.5,
+      "regime_dur": 324,
+      "positioning": "LONG_GAMMA_DISTRIBUTION",
+      "long_score": 37.0,
+      "short_score": 51.7,
+      "ts_conf": 29.4,
+      "oi_score": 65.4,
+      "struct_score": 60.0,
+      "gex_profile": 74.2,
+      "vgex_score": 51.9,
+      "vgex_bias": "NEUTRAL",
+      "dex_score": 90.0,
+      "inv_score": 50.9,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 90.0,
+      "eod_accel": 1.0,
+      "vanna_score": 61.9,
+      "flow_score": 27.2,
+      "surface_score": 58.0,
+      "surf_instab": 20.7,
+      "pin_prob": 0.2,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 50.3,
+      "absorb_score": 30.0,
+      "exhaust_score": 35.0,
+      "squeeze_score": 29.7,
+      "panic_score": 60.2,
+      "vol_score": 98.8,
+      "signal_boost": 0.1,
+      "charm_cascade": false,
+      "magnet": 7400.0,
+      "wall_above": 7450.0,
+      "wall_below": 7350.0,
+      "inv_walls": {
+        "short_call_wall": 7450.0,
+        "short_put_wall": 7390.0,
+        "long_call_wall": 7400.0,
+        "long_put_wall": 7460.0,
+        "sc_moneyness": "OTM_CALL",
+        "sp_moneyness": "ATM",
+        "lc_moneyness": "ATM",
+        "lp_moneyness": "OTM_CALL",
+        "sc_weight": 0.157,
+        "sp_weight": 0.496,
+        "lc_weight": 0.346,
+        "lp_weight": 0.001,
+        "squeeze_imminent": false,
+        "panic_imminent": true
+      },
+      "zero": 7398.08,
+      "zero_oi": 7395.13,
+      "spot": 7393.4,
+      "gamma_zero_state": "ALIGNED_BEAR"
+    },
+    "SPY": {
+      "bias": "BULLISH",
+      "confidence": 38.7,
+      "regime": "LONG_GAMMA_PINNING",
+      "regime_conf": 83.5,
+      "regime_dur": 324,
+      "positioning": "NEUTRAL_POSITIONING",
+      "long_score": 47.2,
+      "short_score": 48.0,
+      "ts_conf": 1.6,
+      "oi_score": 82.2,
+      "struct_score": 100.0,
+      "gex_profile": 75.9,
+      "vgex_score": 50.0,
+      "vgex_bias": "NEUTRAL",
+      "dex_score": 85.0,
+      "inv_score": 50.0,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 90.0,
+      "eod_accel": 1.0,
+      "vanna_score": 90.0,
+      "flow_score": 50.0,
+      "surface_score": 58.0,
+      "surf_instab": 27.2,
+      "pin_prob": 0.55,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 20.2,
+      "absorb_score": 0.0,
+      "exhaust_score": 0.0,
+      "squeeze_score": 15.0,
+      "panic_score": 0.0,
+      "vol_score": 0.0,
+      "signal_boost": 0.0,
+      "charm_cascade": false,
+      "magnet": 737.0,
+      "wall_above": 738.0,
+      "wall_below": 732.0,
+      "inv_walls": {
+        "short_call_wall": 0.0,
+        "short_put_wall": 0.0,
+        "long_call_wall": 0.0,
+        "long_put_wall": 0.0,
+        "sc_moneyness": "UNKNOWN",
+        "sp_moneyness": "UNKNOWN",
+        "lc_moneyness": "UNKNOWN",
+        "lp_moneyness": "UNKNOWN",
+        "sc_weight": 0.0,
+        "sp_weight": 0.0,
+        "lc_weight": 0.0,
+        "lp_weight": 0.0,
+        "squeeze_imminent": false,
+        "panic_imminent": false
+      },
+      "zero": 735.45,
+      "zero_oi": 736.04,
+      "spot": 736.3,
+      "gamma_zero_state": "ALIGNED_BULL"
+    },
+    "NQ": {
+      "bias": "BEARISH",
+      "confidence": 21.8,
+      "regime": "LONG_GAMMA_TREND",
+      "regime_conf": 44.8,
+      "regime_dur": 8,
+      "positioning": "LONG_GAMMA_DISTRIBUTION",
+      "long_score": 45.5,
+      "short_score": 38.3,
+      "ts_conf": 14.4,
+      "oi_score": 54.4,
+      "struct_score": 100.0,
+      "gex_profile": 62.3,
+      "vgex_score": 87.6,
+      "vgex_bias": "BULLISH",
+      "dex_score": 90.0,
+      "inv_score": 45.6,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 90.0,
+      "eod_accel": 1.0,
+      "vanna_score": 61.2,
+      "flow_score": 33.8,
+      "surface_score": 58.0,
+      "surf_instab": 0.0,
+      "pin_prob": 0.15,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 22.6,
+      "absorb_score": 0.0,
+      "exhaust_score": 35.0,
+      "squeeze_score": 15.4,
+      "panic_score": 44.2,
+      "vol_score": 26.0,
+      "signal_boost": 0.52,
+      "charm_cascade": false,
+      "magnet": 28090.0,
+      "wall_above": 28500.0,
+      "wall_below": 27950.0,
+      "inv_walls": {
+        "short_call_wall": 28100.0,
+        "short_put_wall": 28080.0,
+        "long_call_wall": 28100.0,
+        "long_put_wall": 28000.0,
+        "sc_moneyness": "ATM",
+        "sp_moneyness": "ATM",
+        "lc_moneyness": "ATM",
+        "lp_moneyness": "OTM_PUT",
+        "sc_weight": 0.19,
+        "sp_weight": 0.148,
+        "lc_weight": 0.148,
+        "lp_weight": 0.514,
+        "squeeze_imminent": true,
+        "panic_imminent": true
+      },
+      "zero": 28084.7,
+      "zero_oi": 28078.69,
+      "spot": 28086.75,
+      "gamma_zero_state": "ALIGNED_BULL"
+    },
+    "NDX": {
+      "bias": "BEARISH",
+      "confidence": 37.0,
+      "regime": "LONG_GAMMA_PINNING",
+      "regime_conf": 84.0,
+      "regime_dur": 324,
+      "positioning": "NEUTRAL_POSITIONING",
+      "long_score": 47.4,
+      "short_score": 49.0,
+      "ts_conf": 3.2,
+      "oi_score": 52.9,
+      "struct_score": 75.0,
+      "gex_profile": 78.6,
+      "vgex_score": 50.0,
+      "vgex_bias": "NEUTRAL",
+      "dex_score": 90.0,
+      "inv_score": 50.0,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 90.0,
+      "eod_accel": 1.0,
+      "vanna_score": 60.0,
+      "flow_score": 50.0,
+      "surface_score": 58.0,
+      "surf_instab": 0.0,
+      "pin_prob": 0.35,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 20.0,
+      "absorb_score": 0.0,
+      "exhaust_score": 0.0,
+      "squeeze_score": 0.0,
+      "panic_score": 15.0,
+      "vol_score": 0.0,
+      "signal_boost": 0.0,
+      "charm_cascade": false,
+      "magnet": 27750.0,
+      "wall_above": 27800.0,
+      "wall_below": 26600.0,
+      "inv_walls": {
+        "short_call_wall": 0.0,
+        "short_put_wall": 0.0,
+        "long_call_wall": 0.0,
+        "long_put_wall": 0.0,
+        "sc_moneyness": "UNKNOWN",
+        "sp_moneyness": "UNKNOWN",
+        "lc_moneyness": "UNKNOWN",
+        "lp_moneyness": "UNKNOWN",
+        "sc_weight": 0.0,
+        "sp_weight": 0.0,
+        "lc_weight": 0.0,
+        "lp_weight": 0.0,
+        "squeeze_imminent": false,
+        "panic_imminent": false
+      },
+      "zero": 27757.36,
+      "zero_oi": 27746.15,
+      "spot": 27755.77,
+      "gamma_zero_state": "VOL_BEAR_OI_BULL"
+    },
+    "QQQ": {
+      "bias": "BULLISH",
+      "confidence": 38.7,
+      "regime": "LONG_GAMMA_PINNING",
+      "regime_conf": 83.5,
+      "regime_dur": 324,
+      "positioning": "NEUTRAL_POSITIONING",
+      "long_score": 47.4,
+      "short_score": 48.5,
+      "ts_conf": 2.2,
+      "oi_score": 70.5,
+      "struct_score": 95.0,
+      "gex_profile": 78.4,
+      "vgex_score": 50.0,
+      "vgex_bias": "NEUTRAL",
+      "dex_score": 90.0,
+      "inv_score": 50.0,
+      "inv_dir": "NEUTRAL",
+      "charm_gravity": 90.0,
+      "eod_accel": 1.0,
+      "vanna_score": 90.0,
+      "flow_score": 50.0,
+      "surface_score": 58.0,
+      "surf_instab": 27.4,
+      "pin_prob": 0.35,
+      "void_score": 0.0,
+      "trap_score": 0.0,
+      "dealer_stress": 20.7,
+      "absorb_score": 0.0,
+      "exhaust_score": 0.0,
+      "squeeze_score": 15.0,
+      "panic_score": 0.0,
+      "vol_score": 0.0,
+      "signal_boost": 0.0,
+      "charm_cascade": false,
+      "magnet": 676.0,
+      "wall_above": 680.0,
+      "wall_below": 660.0,
+      "inv_walls": {
+        "short_call_wall": 0.0,
+        "short_put_wall": 0.0,
+        "long_call_wall": 0.0,
+        "long_put_wall": 0.0,
+        "sc_moneyness": "UNKNOWN",
+        "sp_moneyness": "UNKNOWN",
+        "lc_moneyness": "UNKNOWN",
+        "lp_moneyness": "UNKNOWN",
+        "sc_weight": 0.0,
+        "sp_weight": 0.0,
+        "lc_weight": 0.0,
+        "lp_weight": 0.0,
+        "squeeze_imminent": false,
+        "panic_imminent": false
+      },
+      "zero": 674.07,
+      "zero_oi": 673.41,
+      "spot": 676.35,
+      "gamma_zero_state": "ALIGNED_BULL"
+    }
+  },
+  "Timestamp": "05:23:39"
+}
